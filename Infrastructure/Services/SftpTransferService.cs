@@ -1,6 +1,6 @@
 ﻿using ICSharpCode.SharpZipLib.Zip;
 using EDIImportSOR.Core.Interfaces;
-using EDIImportSOR.Services;
+using EDIImportSOR.Core.Interfaces;
 using Renci.SshNet;
 
 namespace EDIImportSOR.Infrastructure.Services;

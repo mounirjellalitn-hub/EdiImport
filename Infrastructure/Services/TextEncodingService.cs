@@ -1,7 +1,7 @@
 ﻿using System.Text;
 using System.Text.RegularExpressions;
 using EDIImportSOR.Core.Interfaces;
-using EDIImportSOR.Services;
+using EDIImportSOR.Core.Interfaces;
 
 namespace EDIImportSOR.Infrastructure.Services;
 

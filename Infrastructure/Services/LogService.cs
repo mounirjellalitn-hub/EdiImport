@@ -1,8 +1,9 @@
-﻿using EDIImportSOR.Utils;
+using EDIImportSOR.Core.Interfaces;
+using EDIImportSOR.Utils;
 using Microsoft.Extensions.Configuration;
 
 
-namespace EDIImportSOR.Services
+namespace EDIImportSOR.Infrastructure.Services
 {
     public class LogService : ILogService
     {

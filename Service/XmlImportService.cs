@@ -1,4 +1,4 @@
-﻿using EDIImportSOR.Core.Interfaces;
+using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Utils;
 using Renci.SshNet;
 using System.Xml;

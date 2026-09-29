@@ -1,6 +1,7 @@
 ﻿
-using EDIImportSOR.Consumer;
 using EDIImportSOR.Core.Interfaces;
+using EDIImportSOR.Infrastructure.Consumers;
+using EDIImportSOR.Infrastructure.Persistence;
 using EDIImportSOR.Infrastructure;
 using EDIImportSOR.Infrastructure.Services;
 using EDIImportSOR.Model.Contexts.EdiImport;
@@ -16,8 +17,9 @@ using System;
 var builder = WebApplication.CreateBuilder(args);
 
 // Register services
-builder.Services.AddSingleton<HttpClient>();
 builder.Services.AddSingleton<ILogService, LogService>();
+builder.Services.AddHttpClient<IMessageApiClient, MessageApiClient>();
+builder.Services.AddScoped<IMessageApiCallLogger, EfMessageApiCallLogger>();
 
 // Infrastructure adapters used by the XML/SFTP application services below.
 // These are stateless wrappers around configuration and the Renci.SshNet /
@@ -36,7 +38,6 @@ builder.Services.AddSingleton<IUtilsService, UtilsService>();
 builder.Services.AddSingleton<IXmlImportService, XmlImportService>();
 builder.Services.AddSingleton<IXmlExportService, XmlExportService>();
 builder.Services.AddSingleton<ISftpClientFactory, SftpClientFactory>();
-builder.Services.AddTransient<IConsumerMessageAPI, ConsumerMessageAPI>();
 builder.Services.AddTransient<IEDIImportEnvoiDossiersService, EDIImportEnvoiDossiersService>();
 builder.Services.AddTransient<IEDIImportRecupUidService, EDIImportRecupUidService>();
 builder.Services.AddTransient<IEDIExportSignatureService, EDIExportSignatureService>();
@@ -95,6 +96,3 @@ RecurringJob.AddOrUpdate<IEDIExportSignatureService>("EDI Export Signature", job
 app.MapGet("/", () => "Service Hangfire démarré. Dashboard: /hangfire");
 var url = builder.Configuration.GetValue<string>("applicationUrl") ?? "http://localhost:5000";
 await app.RunAsync(url);
-
-
-

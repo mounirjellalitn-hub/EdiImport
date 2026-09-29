@@ -1,4 +1,4 @@
-﻿using EDIImportSOR.Services;
+using EDIImportSOR.Core.Interfaces;
 using Renci.SshNet;
 using Renci.SshNet.Sftp;
 

@@ -1,4 +1,5 @@
-﻿using EDIImportSOR.Consumer;
+using EDIImportSOR.Core.Interfaces;
+using EDIImportSOR.Core.Models;
 using EDIImportSOR.Infrastructure;
 using EDIImportSOR.Model;
 using EDIImportSOR.Model.Af.Enums;
@@ -34,7 +35,7 @@ namespace EDIImportSOR.Service
         private readonly IXmlImportService _xmlElementService;
         private readonly IUtilsService _utilsService;
         private readonly ISftpClientFactory _sftpClientFactory;
-        private readonly IConsumerMessageAPI _apiMessage;
+        private readonly IMessageApiClient _apiMessage;
         private readonly ILogService _logService;
         private SftpClient sftp;
         //string? modeImport;
@@ -47,7 +48,7 @@ namespace EDIImportSOR.Service
         List<TranscodageNiveaucertification>? tRANSCODAGE_NIVEAUCERTIFICATIONs;
         List<TranscodageTypeQualification>? transcodageTypeQualifications;
         List<TranscodageOfInactif>? transcodageOfInactifs;
-        EDIImportRecupUidService manageRecupUid;
+        private readonly IEDIImportRecupUidService _manageRecupUid;
         #endregion
 
         #region Constructeur
@@ -58,7 +59,8 @@ namespace EDIImportSOR.Service
             IXmlImportService xmlElementService,
             IUtilsService utilsService,
             ISftpClientFactory sftpClientFactory,
-            IConsumerMessageAPI apiMessage,
+            IEDIImportRecupUidService recupUidService,
+            IMessageApiClient apiMessage,
             ILogService logService)
         {
             _config = config;
@@ -68,11 +70,9 @@ namespace EDIImportSOR.Service
             _xmlElementService = xmlElementService;
             _utilsService = utilsService;
             _sftpClientFactory = sftpClientFactory;
+            _manageRecupUid = recupUidService;
             _apiMessage = apiMessage;
-            _logService = logService;            
-           // msCheminImport = config.GetValue<string>("CheminReseau:CheminFichiersXMLImport");
-            manageRecupUid = new EDIImportRecupUidService(config, _contextImportEDI,_contextSorAkto, xmlElementService, utilsService, sftpClientFactory, apiMessage, logService);
-           
+            _logService = logService;
         }
         //
         #endregion
@@ -1170,10 +1170,10 @@ namespace EDIImportSOR.Service
                 {
                     actionFormation.Id = eDI_DOSSIER.Id.ToString();
                     var jSonDossier = JsonConvert.SerializeObject(actionFormation);
-                    var retour = _apiMessage.CallApiMessage(jSonDossier, "af", "POST").GetAwaiter().GetResult();
+                    var retour = _apiMessage.CallAsync(jSonDossier, MessageApiEndpoint.Formation, MessageApiMethod.Post).GetAwaiter().GetResult();
                     eDI_DOSSIER.JsonDossierEnvoye = jSonDossier;
-                    retour.TryGetValue("uid", out uid);
-                    retour.TryGetValue("message", out sMessage);
+                    uid = retour.Uid;
+                    sMessage = retour.Message;
                     eDI_DOSSIER.DateEnvoi = DateTime.Now;
                     if (!string.IsNullOrEmpty(uid))
                         eDI_DOSSIER.UidCode = uid;
@@ -1294,7 +1294,7 @@ namespace EDIImportSOR.Service
             // Récupération du CodeDossierSor
             if (string.IsNullOrEmpty(dossierEdi.CodeDossierSor))
             {
-                manageRecupUid.RecuperationResultatsEnvoiDossier(dossierEdi, out _);
+                _manageRecupUid.RecuperationResultatsEnvoiDossier(dossierEdi, out _);
 
                 if (string.IsNullOrEmpty(dossierEdi.CodeDossierSor))
                 {
@@ -1460,16 +1460,16 @@ namespace EDIImportSOR.Service
             }
 
             var jSonDR = JsonConvert.SerializeObject(demandeRemboursement);
-            var retour = _apiMessage.CallApiMessage(jSonDR, "dr", "POST").GetAwaiter().GetResult();
+            var retour = _apiMessage.CallAsync(jSonDR, MessageApiEndpoint.Remboursement, MessageApiMethod.Post).GetAwaiter().GetResult();
 
             dossierEdi.JsonDrenvoye = jSonDR;
             dossierEdi.DateEnvoiDr = DateTime.Now;
             dossierEdi.IndTraite = true;
 
-            if (retour.TryGetValue("uid", out var uid))
-                dossierEdi.UidCodeDr = uid?.ToString();
-            else if (retour.TryGetValue("message", out var messageAnomalie))
-                dossierEdi.Anomalie = messageAnomalie?.ToString();
+            if (!string.IsNullOrEmpty(retour.Uid))
+                dossierEdi.UidCodeDr = retour.Uid;
+            else
+                dossierEdi.Anomalie = retour.Message;
 
             _contextImportEDI.Update(dossierEdi);
             _contextImportEDI.SaveChanges();
@@ -1811,10 +1811,10 @@ namespace EDIImportSOR.Service
                                     if (demandeRemboursement.VerifierChampsObligatoires(out sMessage))
                                     {
                                         var jSonEnvoye = JsonConvert.SerializeObject(demandeRemboursement);                                        
-                                        var retour = _apiMessage.CallApiMessage(jSonEnvoye, "dr", "POST").GetAwaiter().GetResult();
+                                        var retour = _apiMessage.CallAsync(jSonEnvoye, MessageApiEndpoint.Remboursement, MessageApiMethod.Post).GetAwaiter().GetResult();
                                         eDI_DOSSIER.JsonDrenvoye = jSonEnvoye;
-                                        retour.TryGetValue("uid", out uid);
-                                        retour.TryGetValue("message", out sMessage);
+                                        uid = retour.Uid;
+                                        sMessage = retour.Message;
                                         eDI_DOSSIER.DateEnvoi = DateTime.Now;
                                         if (!string.IsNullOrEmpty(uid))
                                             eDI_DOSSIER.UidCodeDr = uid;

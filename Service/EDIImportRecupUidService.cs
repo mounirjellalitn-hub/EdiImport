@@ -1,4 +1,5 @@
-﻿using EDIImportSOR.Consumer;
+using EDIImportSOR.Core.Interfaces;
+using EDIImportSOR.Core.Models;
 using EDIImportSOR.Infrastructure;
 using EDIImportSOR.Model.Contexts.EdiImport;
 using EDIImportSOR.Model.Contexts.SorAkto;
@@ -21,7 +22,7 @@ namespace EDIImportSOR.Service
         private readonly IXmlImportService _xmlElementService;
         private readonly IUtilsService _utilsService;
         private readonly ISftpClientFactory _sftpClientFactory;
-        private readonly IConsumerMessageAPI _apiMessage;
+        private readonly IMessageApiClient _apiMessage;
         private readonly ILogService _logService;
         private readonly string? _cheminImport;
 
@@ -32,7 +33,7 @@ namespace EDIImportSOR.Service
             IXmlImportService xmlElementService,
             IUtilsService utilsService,
             ISftpClientFactory sftpClientFactory,
-            IConsumerMessageAPI apiMessage,
+            IMessageApiClient apiMessage,
             ILogService logService)
         {
             _config = config;
@@ -57,9 +58,9 @@ namespace EDIImportSOR.Service
 
             try
             {
-                var retour = _apiMessage.CallApiMessage(ediDossier.UidCode, "statut", "GET").GetAwaiter().GetResult();
-                retour.TryGetValue("numeroDossier", out var numeroDossier);
-                retour.TryGetValue("message", out anomalie);
+                var retour = _apiMessage.CallAsync(ediDossier.UidCode, MessageApiEndpoint.Status, MessageApiMethod.Get).GetAwaiter().GetResult();
+                var numeroDossier = retour.NumeroDossier;
+                anomalie = retour.Message ?? string.Empty;
 
                 ediDossier.CodeDossierSor = numeroDossier;
                 ediDossier.IndTraite = true;
@@ -141,10 +142,10 @@ namespace EDIImportSOR.Service
 
                             if (!string.IsNullOrEmpty(ediDossier.UidCodeDr))
                             {
-                                var retour = _apiMessage.CallApiMessage(ediDossier.UidCodeDr, "statut", "GET")
+                                var retour = _apiMessage.CallAsync(ediDossier.UidCodeDr, MessageApiEndpoint.Status, MessageApiMethod.Get)
                                     .GetAwaiter().GetResult();
-                                retour.TryGetValue("numeroDossier", out codeDrSor);
-                                retour.TryGetValue("message", out sMessageErr);
+                                codeDrSor = retour.NumeroDossier;
+                                sMessageErr = retour.Message ?? string.Empty;
                                 ediDossier.CodeDrsor = codeDrSor;
 
                                 if (!string.IsNullOrEmpty(codeDrSor))
