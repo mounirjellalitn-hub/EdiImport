@@ -418,7 +418,7 @@ namespace EDIImportSOR.Service
           
             var txtTmp = sftp.OpenText(sCheminFTP);
 
-            XmlTextReader LireXml = new XmlTextReader(_utilsService.readFileAsUtf8Text(txtTmp));
+            XmlTextReader LireXml = new XmlTextReader(txtTmp);
             XmlElement? Contenu = null;
             XmlDocument XdocOutput = new XmlDocument();
             XmlDocument XdocInput = new XmlDocument();
