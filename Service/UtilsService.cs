@@ -1,6 +1,4 @@
 ﻿using EDIImportSOR.Core.Interfaces;
-using Renci.SshNet;
-using Renci.SshNet.Sftp;
 
 namespace EDIImportSOR.Services
 {
@@ -15,21 +13,15 @@ namespace EDIImportSOR.Services
     {
         private readonly ILogService _logService;
         private readonly IFileArchiveService _fileArchiveService;
-        private readonly ISftpTransferService _sftpTransferService;
-        private readonly ISftpClientOperations _sftpClientOperations;
         private readonly ITextEncodingService _textEncodingService;
 
         public UtilsService(
             ILogService logService,
             IFileArchiveService fileArchiveService,
-            ISftpTransferService sftpTransferService,
-            ISftpClientOperations sftpClientOperations,
             ITextEncodingService textEncodingService)
         {
             _logService = logService;
             _fileArchiveService = fileArchiveService;
-            _sftpTransferService = sftpTransferService;
-            _sftpClientOperations = sftpClientOperations;
             _textEncodingService = textEncodingService;
         }
 
@@ -77,16 +69,6 @@ namespace EDIImportSOR.Services
             var result = _fileArchiveService.CreateFinalDirectory(sCheminInitial, out var finalPath, archiver);
             r_sCheminFinal = finalPath;
             return result;
-        }
-
-        public bool GenFilesEttFtp(SftpClient sftpClient, string sCheminFTP, string msFichierGenere)
-        {
-            return _sftpClientOperations.UploadAndArchive(sftpClient, sCheminFTP, msFichierGenere);
-        }
-
-        public void ListDirectory(SftpClient client, string dirName, bool indFilesInSubDirectory, ref List<ISftpFile> files)
-        {
-            files.AddRange(_sftpClientOperations.ListDirectory(client, dirName, indFilesInSubDirectory));
         }
 
         public StringReader readFileAsUtf8Text(StreamReader text)
@@ -150,45 +132,12 @@ namespace EDIImportSOR.Services
             return _textEncodingService.ConvertToUtf8(fileName);
         }
 
-        public async Task<bool> UploadFileViaSftpAsync(
-            string localFilePath,
-            string remotePath,
-            Renci.SshNet.ConnectionInfo connectionInfo,
-            CancellationToken cancellationToken = default)
-        {
-            return await _sftpTransferService.UploadFileAsync(localFilePath, remotePath, connectionInfo, cancellationToken);
-        }
-
-        public async Task<bool> UploadZippedFileViaSftpAsync(
-            string localFilePath,
-            string remotePath,
-            Renci.SshNet.ConnectionInfo connectionInfo,
-            CancellationToken cancellationToken = default)
-        {
-            return await _sftpTransferService.UploadZipFileAsync(localFilePath, remotePath, connectionInfo, cancellationToken);
-        }
-
-        public bool CreateZipFile(ref string fileFullName)
-        {
-            return _sftpTransferService.CreateZipArchive(ref fileFullName);
-        }
-
-        public bool GenFilesEttFtp(string sCheminFTP, string msFichierGenere, Renci.SshNet.ConnectionInfo connectionInfo)
-        {
-            return _sftpTransferService.UploadFile(msFichierGenere, sCheminFTP, connectionInfo);
-        }
-
         /// <summary>
         /// Génère tous les fichiers de l'ETT FTP en format ZIP
         /// </summary>
         /// <param name="sCheminFTP">Chemin du fichier ftp</param>
         /// <param name="msFichierGenere">Chemin du fichier local</param>
         /// <returns>vrai si tout s'est bien passé</returns>
-        public bool GenFilesEttZipFtp(string sCheminFTP, string msFichierGenere, Renci.SshNet.ConnectionInfo connectionInfo)
-        {
-            return _sftpTransferService.UploadZipFile(msFichierGenere, sCheminFTP, connectionInfo);
-        }
-
         /// <summary>
         /// Retourne La date de Paques
         /// </summary>

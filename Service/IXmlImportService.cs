@@ -1,5 +1,4 @@
 ﻿
-using Renci.SshNet;
 using System.Xml;
 
 namespace EDIImportSOR.Services
@@ -12,7 +11,7 @@ namespace EDIImportSOR.Services
         bool AlimenterXML(ref XmlDocument xmlDoc, ref XmlElement elemParent, string sRefEtt,
             string sRefStagiaire, string? codeSOR, string sMessageErr, string sTypDossier);
 
-        bool ValidateXmlFTP(SftpClient sftpClient, string filePath, string sFileName, string sType);
+        bool ValidateXmlStream(TextReader xmlStream, string sFileName, string sType);
 
         bool ArchiverFichierCourant(string sFileFullName);       
     }

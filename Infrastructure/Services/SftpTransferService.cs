@@ -1,5 +1,4 @@
-﻿using ICSharpCode.SharpZipLib.Zip;
-using EDIImportSOR.Core.Interfaces;
+using ICSharpCode.SharpZipLib.Zip;
 using EDIImportSOR.Core.Interfaces;
 using Renci.SshNet;
 
@@ -14,19 +13,21 @@ namespace EDIImportSOR.Infrastructure.Services;
 public sealed class SftpTransferService : ISftpTransferService
 {
     private readonly ILogService _logService;
+    private readonly ISftpConnectionInfoProvider _connectionInfoProvider;
 
-    public SftpTransferService(ILogService logService)
+    public SftpTransferService(ILogService logService, ISftpConnectionInfoProvider connectionInfoProvider)
     {
         _logService = logService;
+        _connectionInfoProvider = connectionInfoProvider;
     }
 
-    public bool UploadFile(string localFilePath, string remotePath, ConnectionInfo connectionInfo)
+    public bool UploadFile(string localFilePath, string remotePath)
     {
         try
         {
             var remoteFilePath = BuildRemoteOutputPath(remotePath) + "/" + Path.GetFileName(localFilePath);
 
-            using var sftp = new SftpClient(connectionInfo);
+            using var sftp = new SftpClient(_connectionInfoProvider.CreateConnectionInfo());
             sftp.Connect();
             try
             {
@@ -51,7 +52,7 @@ public sealed class SftpTransferService : ISftpTransferService
         }
     }
 
-    public bool UploadZipFile(string localFilePath, string remotePath, ConnectionInfo connectionInfo)
+    public bool UploadZipFile(string localFilePath, string remotePath)
     {
         try
         {
@@ -59,10 +60,10 @@ public sealed class SftpTransferService : ISftpTransferService
             if (!CreateZipArchive(ref fileToUpload))
             {
                 _logService.WriteLog("Impossible de créer l'archive ZIP, dépôt du fichier original.");
-                return UploadFile(localFilePath, remotePath, connectionInfo);
+                return UploadFile(localFilePath, remotePath);
             }
 
-            var uploaded = UploadFile(fileToUpload, remotePath, connectionInfo);
+            var uploaded = UploadFile(fileToUpload, remotePath);
             if (uploaded)
             {
                 _logService.WriteLog("Fichier zippé créé : " + Path.GetFileName(fileToUpload));
@@ -77,11 +78,11 @@ public sealed class SftpTransferService : ISftpTransferService
         }
     }
 
-    public async Task<bool> UploadFileAsync(string localFilePath, string remotePath, ConnectionInfo connectionInfo, CancellationToken cancellationToken = default)
+    public async Task<bool> UploadFileAsync(string localFilePath, string remotePath, CancellationToken cancellationToken = default)
     {
         try
         {
-            return await Task.Run(() => UploadFile(localFilePath, remotePath, connectionInfo), cancellationToken);
+            return await Task.Run(() => UploadFile(localFilePath, remotePath), cancellationToken);
         }
         catch (Exception exc)
         {
@@ -90,7 +91,7 @@ public sealed class SftpTransferService : ISftpTransferService
         }
     }
 
-    public async Task<bool> UploadZipFileAsync(string localFilePath, string remotePath, ConnectionInfo connectionInfo, CancellationToken cancellationToken = default)
+    public async Task<bool> UploadZipFileAsync(string localFilePath, string remotePath, CancellationToken cancellationToken = default)
     {
         try
         {
@@ -98,10 +99,10 @@ public sealed class SftpTransferService : ISftpTransferService
             if (!CreateZipArchive(ref fileToUpload))
             {
                 _logService.WriteLog("Failed to create ZIP file");
-                return await UploadFileAsync(localFilePath, remotePath, connectionInfo, cancellationToken);
+                return await UploadFileAsync(localFilePath, remotePath, cancellationToken);
             }
 
-            var uploaded = await UploadFileAsync(fileToUpload, remotePath, connectionInfo, cancellationToken);
+            var uploaded = await UploadFileAsync(fileToUpload, remotePath, cancellationToken);
             if (uploaded)
             {
                 _logService.WriteLog($"Zipped file created and uploaded: {Path.GetFileName(fileToUpload)}");

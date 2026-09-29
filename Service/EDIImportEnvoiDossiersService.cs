@@ -28,13 +28,14 @@ namespace EDIImportSOR.Service
     internal class EDIImportEnvoiDossiersService : IEDIImportEnvoiDossiersService
     {
         #region Declarations
-        IConfiguration _config;
         ImportEdiContext _contextImportEDI;
         ContextSorBackOffice _contextSorAkto;
         ReferentielContext _contextReferentiel;
         private readonly IXmlImportService _xmlElementService;
         private readonly IUtilsService _utilsService;
         private readonly ISftpClientFactory _sftpClientFactory;
+        private readonly ISftpClientOperations _sftpClientOperations;
+        private readonly IXmlPathsProvider _xmlPathsProvider;
         private readonly IMessageApiClient _apiMessage;
         private readonly ILogService _logService;
         private SftpClient sftp;
@@ -52,24 +53,27 @@ namespace EDIImportSOR.Service
         #endregion
 
         #region Constructeur
-        public EDIImportEnvoiDossiersService(IConfiguration config,
+        public EDIImportEnvoiDossiersService(
             ImportEdiContext contextImportEDI,
             ContextSorBackOffice contextSorAkto,
             ReferentielContext contextReferentiel,
             IXmlImportService xmlElementService,
             IUtilsService utilsService,
             ISftpClientFactory sftpClientFactory,
+            ISftpClientOperations sftpClientOperations,
+            IXmlPathsProvider xmlPathsProvider,
             IEDIImportRecupUidService recupUidService,
             IMessageApiClient apiMessage,
             ILogService logService)
         {
-            _config = config;
             _contextImportEDI = contextImportEDI;
             _contextSorAkto = contextSorAkto;
             _contextReferentiel = contextReferentiel;
             _xmlElementService = xmlElementService;
             _utilsService = utilsService;
             _sftpClientFactory = sftpClientFactory;
+            _sftpClientOperations = sftpClientOperations;
+            _xmlPathsProvider = xmlPathsProvider;
             _manageRecupUid = recupUidService;
             _apiMessage = apiMessage;
             _logService = logService;
@@ -157,8 +161,8 @@ namespace EDIImportSOR.Service
                         
                         bExistZip = false;
 
-                        _utilsService.ListDirectory(sftp, Exp_ChemRep, false, ref fichiers);
-                        sCheminFichiersZip = _config.GetValue<string>("CheminReseau:CheminFichiersZip");
+                        fichiers.AddRange(_sftpClientOperations.ListDirectory(sftp, Exp_ChemRep, false));
+                        sCheminFichiersZip = _xmlPathsProvider.CheminFichiersZip;
                         // Récupérer les fichiers xml dans les fichiers zip | formatter les fichiers zip interne en xml
                         foreach (SftpFile fileToDecompress in fichiers.Where(f => f.Name.EndsWith("zip")))
                         {
@@ -245,7 +249,7 @@ namespace EDIImportSOR.Service
                         ))
                         {                            
                             string sFileNameFTP = sFileFTP.Name;
-                            if (!File.Exists(_config.GetValue<string>("CheminReseau:CheminFichiersOfInactif") + "\\" + sFileNameFTP.ToLower().Replace("xml", "txt")))
+                            if (!File.Exists(Path.Combine(_xmlPathsProvider.CheminFichiersOfInactif, sFileNameFTP.ToLower().Replace("xml", "txt"))))
                             {
                                 if (sFileNameFTP.EndsWith(".xml"))
                                 {
@@ -283,9 +287,12 @@ namespace EDIImportSOR.Service
                                         {
                                             if(!_contextImportEDI.LogEdiImportFichiers.Any(x => x.NomFichier == filePath))
                                             {
-                                                if (!_xmlElementService.ValidateXmlFTP(sftp, filePath, sFileNameFTP, "Reception"))
+                                                using (var xmlStream = sftp.OpenText(filePath))
                                                 {
-                                                    bErreur = true;
+                                                    if (!_xmlElementService.ValidateXmlStream(xmlStream, sFileNameFTP, "Reception"))
+                                                    {
+                                                        bErreur = true;
+                                                    }
                                                 }
                                                 lOG_EDI_IMPORT_FICHIER = new LogEdiImportFichier
                                                 {
@@ -421,7 +428,7 @@ namespace EDIImportSOR.Service
             XmlNode? Xnode = null, nodeSirenEmetteur = null;
             XmlNodeList? XNodeObjets = null;
             string msFichierGenere = "";
-            string cheminRepRetourFTP = _config.GetValue<string>("CheminReseau:cheminRepRetourFTP") ?? "";
+            string cheminRepRetourFTP = _xmlPathsProvider.CheminRepRetourFTP;
 
             try
             {
@@ -464,7 +471,7 @@ namespace EDIImportSOR.Service
                             _logService.WriteLog("Erreur à l'ajout dans le fichier XML");
                         }
                         XdocOutput.Save(msFichierGenere);
-                        _utilsService.GenFilesEttFtp(sftp, sCheminFTP, msFichierGenere);
+                        _sftpClientOperations.UploadAndArchive(sftp, sCheminFTP, msFichierGenere);
                         /* Gestion du fichier lu */
                         // Archivage du fichier lu
                         LireXml.Close();
@@ -517,7 +524,7 @@ namespace EDIImportSOR.Service
                         if (siretOfDto.InactifEtablissements.Any(x => !x.StartsWith("509432902") && !siretInactifsKnown.Contains(x)))
                         {
                             bContinuerTraitement = false;
-                            string filePath = _config.GetValue<string>("CheminReseau:CheminFichiersOfInactif");
+                            string filePath = _xmlPathsProvider.CheminFichiersOfInactif;
                             System.IO.File.WriteAllLines(filePath + "\\" + sFileName.Replace("xml", "txt"), siretOfDto.InactifEtablissements);
                         }                       
                     }
@@ -616,7 +623,7 @@ namespace EDIImportSOR.Service
                                         nodeEmetteur.InnerText = sirenEmetteur;
 
                                     XdocOutput.Save(msFichierGenere);
-                                    _utilsService.BackUp(msFichierGenere, _config.GetValue<string>("CheminReseau:CheminFichiersXMLArchive"));
+                                    _utilsService.BackUp(msFichierGenere, _xmlPathsProvider.CheminFichiersXMLArchive);
                                     _logService.WriteLog("Fichier de retour créé pour : " + sFileName);
                                 }
                                 LireXml.Close();

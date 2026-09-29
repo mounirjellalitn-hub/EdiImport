@@ -85,6 +85,26 @@ public sealed class FileArchiveService : IFileArchiveService
         }
     }
 
+    public bool MoveFile(string sourceFilePath, string destinationFilePath)
+    {
+        try
+        {
+            var destinationDirectory = Path.GetDirectoryName(destinationFilePath);
+            if (!string.IsNullOrEmpty(destinationDirectory))
+            {
+                Directory.CreateDirectory(destinationDirectory);
+            }
+
+            File.Move(sourceFilePath, destinationFilePath);
+            return true;
+        }
+        catch (Exception exc)
+        {
+            _logService.WriteLog(exc);
+            return false;
+        }
+    }
+
     public bool DeleteOldFiles(string directoryPath, int maxDays = 90, string filePattern = "*.Log")
     {
         if (string.IsNullOrWhiteSpace(directoryPath) || !Directory.Exists(directoryPath))

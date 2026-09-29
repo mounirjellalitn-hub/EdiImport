@@ -12,9 +12,17 @@ public sealed class XmlPathsProvider : IXmlPathsProvider
         _configuration = configuration;
     }
 
+    public string CheminFichiersXMLImport => _configuration.GetValue<string>("CheminReseau:CheminFichiersXMLImport") ?? string.Empty;
+
     public string CheminFichiersXMLExport => _configuration.GetValue<string>("CheminReseau:CheminFichiersXMLExport") ?? string.Empty;
 
     public string CheminFichiersXMLCrees => _configuration.GetValue<string>("CheminReseau:CheminFichiersXMLCrees") ?? string.Empty;
+
+    public string CheminFichiersZip => _configuration.GetValue<string>("CheminReseau:CheminFichiersZip") ?? string.Empty;
+
+    public string CheminFichiersOfInactif => _configuration.GetValue<string>("CheminReseau:CheminFichiersOfInactif") ?? string.Empty;
+
+    public string CheminFichiersXMLArchive => _configuration.GetValue<string>("CheminReseau:CheminFichiersXMLArchive") ?? string.Empty;
 
     public string CheminXSD => _configuration.GetValue<string>("CheminReseau:CheminXSD") ?? string.Empty;
 

@@ -16,35 +16,36 @@ namespace EDIImportSOR.Service
 {
     internal class EDIImportRecupUidService : IEDIImportRecupUidService
     {
-        private readonly IConfiguration _config;
+        private readonly IXmlPathsProvider _xmlPathsProvider;
         private readonly ImportEdiContext _contextImportEDI;
         private readonly ContextSorBackOffice _contextSorBackOffice;
         private readonly IXmlImportService _xmlElementService;
         private readonly IUtilsService _utilsService;
         private readonly ISftpClientFactory _sftpClientFactory;
+        private readonly ISftpClientOperations _sftpClientOperations;
         private readonly IMessageApiClient _apiMessage;
         private readonly ILogService _logService;
-        private readonly string? _cheminImport;
 
         public EDIImportRecupUidService(
-            IConfiguration config,
             ImportEdiContext contextImportEDI,
             ContextSorBackOffice contextSorBackOffice,
             IXmlImportService xmlElementService,
             IUtilsService utilsService,
             ISftpClientFactory sftpClientFactory,
+            ISftpClientOperations sftpClientOperations,
+            IXmlPathsProvider xmlPathsProvider,
             IMessageApiClient apiMessage,
             ILogService logService)
         {
-            _config = config;
             _contextImportEDI = contextImportEDI;
             _contextSorBackOffice = contextSorBackOffice;
             _xmlElementService = xmlElementService;
             _utilsService = utilsService;
             _sftpClientFactory = sftpClientFactory;
+            _sftpClientOperations = sftpClientOperations;
+            _xmlPathsProvider = xmlPathsProvider;
             _apiMessage = apiMessage;
             _logService = logService;
-            _cheminImport = config.GetValue<string>("CheminReseau:CheminFichiersXMLImport");
         }
 
         #region Methodes
@@ -88,8 +89,8 @@ namespace EDIImportSOR.Service
             try
             {
                 var cheminRepRetourFTP = Path.Combine(
-                    _config.GetValue<string>("CheminReseau:CheminFichiersXMLExport") ?? string.Empty,
-                    _config.GetValue<string>("CheminReseau:cheminRepRetourFTP") ?? string.Empty);
+                    _xmlPathsProvider.CheminFichiersXMLExport,
+                    _xmlPathsProvider.CheminRepRetourFTP);
 
                 var dossiersToProcess = _contextImportEDI.EdiDossiers
                     .Include(d => d.EdiStagiaires)
@@ -232,7 +233,7 @@ namespace EDIImportSOR.Service
                         }
 
                         // Aucun anomaly dans le groupe -> on effectue l'upload puis on marque IndTraiteDr = true pour tous les dossiers du groupe
-                        bool uploadOk = _utilsService.GenFilesEttFtp(sftp, dossierEdiFich, nomFichierComplet);
+                        bool uploadOk = _sftpClientOperations.UploadAndArchive(sftp, dossierEdiFich, nomFichierComplet);
 
                         if (logFichier != null)
                         {

@@ -7,8 +7,12 @@
 /// </summary>
 public interface IXmlPathsProvider
 {
+    string CheminFichiersXMLImport { get; }
     string CheminFichiersXMLExport { get; }
     string CheminFichiersXMLCrees { get; }
+    string CheminFichiersZip { get; }
+    string CheminFichiersOfInactif { get; }
+    string CheminFichiersXMLArchive { get; }
     string CheminXSD { get; }
     string CheminXSDEntrant { get; }
     string CheminFichiersExport { get; }

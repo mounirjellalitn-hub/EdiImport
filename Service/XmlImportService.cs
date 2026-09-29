@@ -1,6 +1,5 @@
 using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Utils;
-using Renci.SshNet;
 using System.Xml;
 
 namespace EDIImportSOR.Services
@@ -12,19 +11,22 @@ namespace EDIImportSOR.Services
         private readonly IXmlPathsProvider _xmlPathsProvider;
         private readonly IXmlDocumentBuilder _xmlDocumentBuilder;
         private readonly IXmlStreamValidator _xmlStreamValidator;
+        private readonly IFileArchiveService _fileArchiveService;
 
         public XmlImportService(
             ILogService logService,
             IUtilsService utilsService,
             IXmlPathsProvider xmlPathsProvider,
             IXmlDocumentBuilder xmlDocumentBuilder,
-            IXmlStreamValidator xmlStreamValidator)
+            IXmlStreamValidator xmlStreamValidator,
+            IFileArchiveService fileArchiveService)
         {
             _logService = logService;
             _utilsService = utilsService;
             _xmlPathsProvider = xmlPathsProvider;
             _xmlDocumentBuilder = xmlDocumentBuilder;
             _xmlStreamValidator = xmlStreamValidator;
+            _fileArchiveService = fileArchiveService;
         }
 
         /// <summary>
@@ -147,7 +149,7 @@ namespace EDIImportSOR.Services
             return true;
         }
 
-        public bool ValidateXmlFTP(SftpClient sftpClient, string filePath, string sFileName, string sType)
+        public bool ValidateXmlStream(TextReader xmlStream, string sFileName, string sType)
         {
             try
             {
@@ -162,9 +164,7 @@ namespace EDIImportSOR.Services
                 bool baliseTransmissionExistante = false;
                 bool fichierVide = false;
 
-                using (var reader = sftpClient.OpenText(filePath))
-                {
-                    _xmlStreamValidator.Validate(reader, schemaPath, xmlReader =>
+                _xmlStreamValidator.Validate(xmlStream, schemaPath, xmlReader =>
                     {
                         if (!baliseTransmissionExistante)
                         {
@@ -189,7 +189,6 @@ namespace EDIImportSOR.Services
 
                         return true;
                     });
-                }
 
                 if (fichierVide || balisesInconnuesExistantes)
                     return false;
@@ -252,9 +251,14 @@ namespace EDIImportSOR.Services
             {
                 try
                 {
-                    File.Move(cheminSource + nomFichierAArchiver, cheminRepDest + nomFichierAArchiver);
+                    if (!_fileArchiveService.MoveFile(
+                        Path.Combine(cheminSource, nomFichierAArchiver),
+                        Path.Combine(cheminRepDest, nomFichierAArchiver)))
+                    {
+                        ok = false;
+                    }
                 }
-                catch (IOException ex)
+                catch (Exception ex)
                 {
                     _logService.WriteLog("Erreur sur ArchiverFichierCourant à l'appel de File.Move - MESSAGE SYSTEM : " + ex.Message);
                     ok = false;
@@ -280,9 +284,14 @@ namespace EDIImportSOR.Services
 
             try
             {
-                File.Move(cheminSource + nomFichierAArchiver, cheminDestination + nomFichierAArchiver);
+                if (!_fileArchiveService.MoveFile(
+                    Path.Combine(cheminSource, nomFichierAArchiver),
+                    Path.Combine(cheminDestination, nomFichierAArchiver)))
+                {
+                    ok = false;
+                }
             }
-            catch (IOException ex)
+            catch (Exception ex)
             {
                 _logService.WriteLog("Erreur sur ArchiverFichierEtablissement à l'appel de File.Move - MESSAGE SYSTEM : " + ex.Message);
                 ok = false;

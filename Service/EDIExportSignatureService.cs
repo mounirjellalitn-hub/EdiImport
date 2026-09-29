@@ -8,10 +8,8 @@ using EDIImportSOR.Model.Enums;
 using EDIImportSOR.Services;
 using EDIImportSOR.Utils;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Identity.Client;
 using Org.BouncyCastle.Ocsp;
-using Renci.SshNet;
 using System.Text;
 using System.Xml;
 using static Org.BouncyCastle.Crypto.Engines.SM2Engine;
@@ -24,13 +22,13 @@ namespace EDIImportSOR.Service
     {
         #region Declarations
 
-        IConfiguration _config;
         ContextSorBackOffice _contextSorAkto;
         ImportEdiContext _contextEdiImport;
         private readonly IXmlExportService _xmlBuilderService;
         private readonly IUtilsService _utilityService;
         private readonly ILogService _logService;
-        private readonly ISftpConnectionInfoProvider _sftpConnectionInfoProvider;
+        private readonly ISftpTransferService _sftpTransferService;
+        private readonly IXmlPathsProvider _xmlPathsProvider;
         string? msCheminImport;
         string? modeImport;
         DateTime HeureDebut;
@@ -39,16 +37,22 @@ namespace EDIImportSOR.Service
         #endregion
 
         #region Constructeur
-        public EDIExportSignatureService(IConfiguration config, IXmlExportService xmlBuilderService, IUtilsService utilityService,
-            ILogService logService, ContextSorBackOffice contextSorAkto, ImportEdiContext contextEdiImport, ISftpConnectionInfoProvider sftpConnectionInfoProvider)
+        public EDIExportSignatureService(
+            IXmlExportService xmlBuilderService,
+            IUtilsService utilityService,
+            ILogService logService,
+            ContextSorBackOffice contextSorAkto,
+            ImportEdiContext contextEdiImport,
+            ISftpTransferService sftpTransferService,
+            IXmlPathsProvider xmlPathsProvider)
         {
-            _config = config;
             _xmlBuilderService = xmlBuilderService;
             _utilityService = utilityService;
             _logService = logService;
             _contextEdiImport = contextEdiImport;
             _contextSorAkto = contextSorAkto;
-            _sftpConnectionInfoProvider = sftpConnectionInfoProvider;
+            _sftpTransferService = sftpTransferService;
+            _xmlPathsProvider = xmlPathsProvider;
 
         }
         //
@@ -1061,7 +1065,7 @@ namespace EDIImportSOR.Service
             try
             {
                 // Initialisation du répertoire local de travail
-                string xmlExportPathTmp = _config.GetValue<string>("CheminReseau:CheminFichiersXMLExportSignature");
+                string xmlExportPathTmp = _xmlPathsProvider.CheminFichiersXMLExportSignature;
                 if (!Directory.Exists(xmlExportPathTmp))
                     Directory.CreateDirectory(xmlExportPathTmp);
                 //else
@@ -1077,7 +1081,7 @@ namespace EDIImportSOR.Service
                 //    }
                 //}
 
-                string cheminRepRetourFTP = xmlExportPathTmp + "\\" + _config.GetValue<string>("CheminReseau:cheminRepRetourFTP");
+                string cheminRepRetourFTP = Path.Combine(xmlExportPathTmp, _xmlPathsProvider.CheminRepRetourFTP);
                 if (!Directory.Exists(cheminRepRetourFTP))
                     Directory.CreateDirectory(cheminRepRetourFTP);
                 //else
@@ -1110,7 +1114,6 @@ namespace EDIImportSOR.Service
             {
                 if (modeleExports.Any())
                 {
-                    Renci.SshNet.ConnectionInfo connectionInfo = _sftpConnectionInfoProvider.CreateConnectionInfo();
                     XmlElement Contenus = null;
                     XmlDocument XdocOutput = new XmlDocument();
                     string sDateTmp = DateTime.Now.Year.ToString()
@@ -1151,9 +1154,9 @@ namespace EDIImportSOR.Service
                     Console.WriteLine("- " + msCheminCompletFicherCree + " traité avec succès");
 
                     if (typeFichier == TypeFichierEnum.ZIP.ToString())
-                        exportreussi = _utilityService.GenFilesEttZipFtp(cheminRep, msCheminCompletFicherCree, connectionInfo);
+                        exportreussi = _sftpTransferService.UploadZipFile(msCheminCompletFicherCree, cheminRep);
                     else
-                        exportreussi = _utilityService.GenFilesEttFtp(cheminRep, msCheminCompletFicherCree, connectionInfo);
+                        exportreussi = _sftpTransferService.UploadFile(msCheminCompletFicherCree, cheminRep);
                     if (exportreussi)
                     {
                         foreach (var modeleExport in modeleExports)
@@ -1188,7 +1191,7 @@ namespace EDIImportSOR.Service
             {
                 if (modeleExports.Any())
                 {                   
-                    string cheminLocal = _config.GetValue<string>("CheminReseau:CheminFichiersExport") + "\\" + _config.GetValue<string>("CheminReseau:cheminRepRetourFTP");
+                    string cheminLocal = Path.Combine(_xmlPathsProvider.CheminFichiersExport, _xmlPathsProvider.CheminRepRetourFTP);
                    
                     if (modeleExports.Any(x => x.TypeDossier == Constants.DossierPlan || x.ResteChargeContributionEnum == ResteChargeContributionEnum.Investissement))
                     {
@@ -1216,8 +1219,6 @@ namespace EDIImportSOR.Service
             bool exportreussi;
             try
             {
-                Renci.SshNet.ConnectionInfo connectionInfo = _sftpConnectionInfoProvider.CreateConnectionInfo();
-
                 var groupsByVirement = modeleExports
                     .GroupBy(d => new { d.NumVirement, d.DateRemboursement })
                     .OrderBy(g => g.Key.DateRemboursement ?? DateTime.MinValue)
@@ -1286,7 +1287,7 @@ namespace EDIImportSOR.Service
                         //return false;
                     }
 
-                    exportreussi = _utilityService.GenFilesEttFtp(cheminFtp, fileName, connectionInfo);
+                    exportreussi = _sftpTransferService.UploadFile(fileName, cheminFtp);
 
                     if (exportreussi)
                     {
@@ -1323,8 +1324,6 @@ namespace EDIImportSOR.Service
             bool exportreussi;
             try
             {
-                Renci.SshNet.ConnectionInfo connectionInfo = _sftpConnectionInfoProvider.CreateConnectionInfo();
-
                 var groupsByVirement = modeleExports
                     .GroupBy(d => new { d.NumVirement, d.DateRemboursement })
                     .OrderBy(g => g.Key.DateRemboursement ?? DateTime.MinValue)
@@ -1391,7 +1390,7 @@ namespace EDIImportSOR.Service
                         //return false;
                     }
 
-                    exportreussi = _utilityService.GenFilesEttFtp(cheminFtp, fileName, connectionInfo);
+                    exportreussi = _sftpTransferService.UploadFile(fileName, cheminFtp);
 
                     if (exportreussi)
                     {
@@ -1429,8 +1428,7 @@ namespace EDIImportSOR.Service
             {
                 if (modeleExports.Any())
                 {
-                    Renci.SshNet.ConnectionInfo connectionInfo = _sftpConnectionInfoProvider.CreateConnectionInfo();
-                    string cheminLocal = _config.GetValue<string>("CheminReseau:CheminFichiersExport") + "\\" + _config.GetValue<string>("CheminReseau:cheminRepRetourFTP");
+                    string cheminLocal = Path.Combine(_xmlPathsProvider.CheminFichiersExport, _xmlPathsProvider.CheminRepRetourFTP);
 
                     var groupsByVirement = modeleExports
                     .GroupBy(d => new { d.NumVirement, d.DateRemboursement })
@@ -1496,7 +1494,7 @@ namespace EDIImportSOR.Service
                             //return false;
                         }
 
-                        exportreussi = _utilityService.GenFilesEttFtp(cheminFtp, fileName, connectionInfo);
+                        exportreussi = _sftpTransferService.UploadFile(fileName, cheminFtp);
 
                         if (exportreussi)
                         {

@@ -13,7 +13,7 @@ using System.Xml;
 
 namespace EDIImportSOR.Service
 {
-    internal interface IEDIExportSignatureService
+    public interface IEDIExportSignatureService
     {
         public bool ExportEDIFichiers();
     }
