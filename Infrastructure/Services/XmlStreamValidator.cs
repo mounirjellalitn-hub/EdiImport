@@ -23,17 +23,19 @@ public sealed class XmlStreamValidator : IXmlStreamValidator
         }
 
         using var reader = XmlReader.Create(xmlReader, settings);
+        bool completedFully = true;
         while (reader.Read())
         {
             if (reader.NodeType == XmlNodeType.Element)
             {
                 if (onElement != null && !onElement(reader))
                 {
+                    completedFully = false;
                     break;
                 }
             }
         }
 
-        return true;
+        return completedFully;
     }
 }
