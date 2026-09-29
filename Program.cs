@@ -25,9 +25,9 @@ builder.Services.AddScoped<IMessageApiCallLogger, EfMessageApiCallLogger>();
 // These are stateless wrappers around configuration and the Renci.SshNet /
 // System.Xml APIs, so they are safe to register as singletons alongside the
 // legacy services that consume them.
-builder.Services.AddSingleton<ISftpConnectionInfoProvider, SftpConnectionInfoProvider>();
+builder.Services.AddSingleton<SftpConnectionInfoProvider>();
 builder.Services.AddSingleton<ISftpTransferService, SftpTransferService>();
-builder.Services.AddSingleton<ISftpClientOperations, SftpClientOperations>();
+builder.Services.AddSingleton<ISftpFileOperations, SftpFileOperations>();
 builder.Services.AddSingleton<IFileArchiveService, FileArchiveService>();
 builder.Services.AddSingleton<ITextEncodingService, TextEncodingService>();
 builder.Services.AddSingleton<IXmlPathsProvider, XmlPathsProvider>();
@@ -37,7 +37,7 @@ builder.Services.AddSingleton<IXmlStreamValidator, XmlStreamValidator>();
 builder.Services.AddSingleton<IUtilsService, UtilsService>();
 builder.Services.AddSingleton<IXmlImportService, XmlImportService>();
 builder.Services.AddSingleton<IXmlExportService, XmlExportService>();
-builder.Services.AddSingleton<ISftpClientFactory, SftpClientFactory>();
+builder.Services.AddSingleton<ISftpSessionFactory, SftpSessionFactory>();
 builder.Services.AddTransient<IEDIImportEnvoiDossiersService, EDIImportEnvoiDossiersService>();
 builder.Services.AddTransient<IEDIImportRecupUidService, EDIImportRecupUidService>();
 builder.Services.AddTransient<IEDIExportSignatureService, EDIExportSignatureService>();

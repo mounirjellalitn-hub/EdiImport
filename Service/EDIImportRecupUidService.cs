@@ -1,14 +1,11 @@
 using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Core.Models;
-using EDIImportSOR.Infrastructure;
 using EDIImportSOR.Model.Contexts.EdiImport;
 using EDIImportSOR.Model.Contexts.SorAkto;
 using EDIImportSOR.Model.Enums;
 using EDIImportSOR.Services;
 using EDIImportSOR.Utils;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Renci.SshNet;
 using System.Xml;
 
 
@@ -21,8 +18,8 @@ namespace EDIImportSOR.Service
         private readonly ContextSorBackOffice _contextSorBackOffice;
         private readonly IXmlImportService _xmlElementService;
         private readonly IUtilsService _utilsService;
-        private readonly ISftpClientFactory _sftpClientFactory;
-        private readonly ISftpClientOperations _sftpClientOperations;
+        private readonly ISftpSessionFactory _sftpSessionFactory;
+        private readonly ISftpFileOperations _sftpFileOperations;
         private readonly IMessageApiClient _apiMessage;
         private readonly ILogService _logService;
 
@@ -31,8 +28,8 @@ namespace EDIImportSOR.Service
             ContextSorBackOffice contextSorBackOffice,
             IXmlImportService xmlElementService,
             IUtilsService utilsService,
-            ISftpClientFactory sftpClientFactory,
-            ISftpClientOperations sftpClientOperations,
+            ISftpSessionFactory sftpSessionFactory,
+            ISftpFileOperations sftpFileOperations,
             IXmlPathsProvider xmlPathsProvider,
             IMessageApiClient apiMessage,
             ILogService logService)
@@ -41,8 +38,8 @@ namespace EDIImportSOR.Service
             _contextSorBackOffice = contextSorBackOffice;
             _xmlElementService = xmlElementService;
             _utilsService = utilsService;
-            _sftpClientFactory = sftpClientFactory;
-            _sftpClientOperations = sftpClientOperations;
+            _sftpSessionFactory = sftpSessionFactory;
+            _sftpFileOperations = sftpFileOperations;
             _xmlPathsProvider = xmlPathsProvider;
             _apiMessage = apiMessage;
             _logService = logService;
@@ -105,7 +102,7 @@ namespace EDIImportSOR.Service
                 if (!dossiersToProcess.Any())
                     return true;
 
-                using var sftp = _sftpClientFactory.CreateClient();
+                using var sftp = _sftpSessionFactory.CreateSession();
                 sftp.Connect();
 
                 try
@@ -233,7 +230,7 @@ namespace EDIImportSOR.Service
                         }
 
                         // Aucun anomaly dans le groupe -> on effectue l'upload puis on marque IndTraiteDr = true pour tous les dossiers du groupe
-                        bool uploadOk = _sftpClientOperations.UploadAndArchive(sftp, dossierEdiFich, nomFichierComplet);
+                        bool uploadOk = _sftpFileOperations.UploadAndArchive(sftp, dossierEdiFich, nomFichierComplet);
 
                         if (logFichier != null)
                         {

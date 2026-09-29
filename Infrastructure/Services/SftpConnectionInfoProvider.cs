@@ -1,4 +1,3 @@
-﻿using EDIImportSOR.Core.Interfaces;
 using Microsoft.Extensions.Configuration;
 using Renci.SshNet;
 
@@ -9,7 +8,7 @@ namespace EDIImportSOR.Infrastructure.Services;
 /// <see cref="ConnectionInfo"/> instance. This is the single place where
 /// SFTP credentials are read from configuration.
 /// </summary>
-public sealed class SftpConnectionInfoProvider : ISftpConnectionInfoProvider
+public sealed class SftpConnectionInfoProvider
 {
     private readonly IConfiguration _configuration;
 

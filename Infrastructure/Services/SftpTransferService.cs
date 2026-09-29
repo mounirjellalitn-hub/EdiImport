@@ -13,9 +13,9 @@ namespace EDIImportSOR.Infrastructure.Services;
 public sealed class SftpTransferService : ISftpTransferService
 {
     private readonly ILogService _logService;
-    private readonly ISftpConnectionInfoProvider _connectionInfoProvider;
+    private readonly SftpConnectionInfoProvider _connectionInfoProvider;
 
-    public SftpTransferService(ILogService logService, ISftpConnectionInfoProvider connectionInfoProvider)
+    public SftpTransferService(ILogService logService, SftpConnectionInfoProvider connectionInfoProvider)
     {
         _logService = logService;
         _connectionInfoProvider = connectionInfoProvider;

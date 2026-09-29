@@ -1,19 +1,18 @@
 using EDIImportSOR.Core.Interfaces;
-using Renci.SshNet;
-using Renci.SshNet.Sftp;
+using EDIImportSOR.Core.Models;
 
 namespace EDIImportSOR.Infrastructure.Services;
 
-public sealed class SftpClientOperations : EDIImportSOR.Core.Interfaces.ISftpClientOperations
+public sealed class SftpFileOperations : ISftpFileOperations
 {
     private readonly ILogService _logService;
 
-    public SftpClientOperations(ILogService logService)
+    public SftpFileOperations(ILogService logService)
     {
         _logService = logService;
     }
 
-    public bool UploadAndArchive(SftpClient sftpClient, string remoteFilePath, string localGeneratedFilePath)
+    public bool UploadAndArchive(ISftpSession sftpSession, string remoteFilePath, string localGeneratedFilePath)
     {
         try
         {
@@ -38,18 +37,18 @@ public sealed class SftpClientOperations : EDIImportSOR.Core.Interfaces.ISftpCli
 
             using (var file = File.OpenRead(localGeneratedFilePath))
             {
-                sftpClient.UploadFile(file, remoteDestinationDirectory + generatedFileName);
-                sftpClient.ChangePermissions(remoteDestinationDirectory + generatedFileName, 777);
+                sftpSession.UploadFile(file, remoteDestinationDirectory + generatedFileName);
+                sftpSession.ChangePermissions(remoteDestinationDirectory + generatedFileName, 777);
             }
 
             var archiveSubDirectory = $"{remoteArchiveDirectory}{DateTime.Today:yyyyMMdd}/";
 
-            if (!sftpClient.Exists(archiveSubDirectory))
+            if (!sftpSession.Exists(archiveSubDirectory))
             {
-                sftpClient.CreateDirectory(archiveSubDirectory);
+                sftpSession.CreateDirectory(archiveSubDirectory);
             }
 
-            sftpClient.Get(remoteFilePath).MoveTo(archiveSubDirectory + remoteFileName);
+            sftpSession.MoveFile(remoteFilePath, archiveSubDirectory + remoteFileName);
             _logService.WriteLog($"Fichier de retour créé pour : {remoteFileName}");
 
             return true;
@@ -61,21 +60,20 @@ public sealed class SftpClientOperations : EDIImportSOR.Core.Interfaces.ISftpCli
         }
     }
 
-    public List<ISftpFile> ListDirectory(SftpClient sftpClient, string directoryName, bool includeFilesInSubDirectories)
+    public List<SftpFileEntry> ListDirectory(ISftpSession sftpSession, string directoryName, bool includeFilesInSubDirectories)
     {
-        var files = new List<ISftpFile>();
-        ListDirectoryInternal(sftpClient, directoryName, includeFilesInSubDirectories, files);
+        var files = new List<SftpFileEntry>();
+        ListDirectoryInternal(sftpSession, directoryName, includeFilesInSubDirectories, files);
         return files;
     }
 
-    private static void ListDirectoryInternal(SftpClient sftpClient, string directoryName, bool includeFilesInSubDirectories, List<ISftpFile> files)
+    private static void ListDirectoryInternal(ISftpSession sftpSession, string directoryName, bool includeFilesInSubDirectories, List<SftpFileEntry> files)
     {
-        foreach (var entry in sftpClient.ListDirectory(directoryName)
-                     .Where(a => a.Name.Replace(directoryName, "") != "." && a.Name.Replace(directoryName, "") != ".."))
+        foreach (var entry in sftpSession.ListDirectory(directoryName))
         {
             if (entry.IsDirectory && includeFilesInSubDirectories)
             {
-                ListDirectoryInternal(sftpClient, entry.FullName, true, files);
+                ListDirectoryInternal(sftpSession, entry.FullName, true, files);
             }
             else if (!entry.IsDirectory)
             {

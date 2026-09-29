@@ -1,6 +1,5 @@
 using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Core.Models;
-using EDIImportSOR.Infrastructure;
 using EDIImportSOR.Model;
 using EDIImportSOR.Model.Af.Enums;
 using EDIImportSOR.Model.Af.Models;
@@ -15,8 +14,6 @@ using EDIImportSOR.Services;
 using EDIImportSOR.Utils;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
-using Renci.SshNet;
-using Renci.SshNet.Sftp;
 using System.Data;
 using System.IO.Compression;
 using System.Xml;
@@ -33,12 +30,12 @@ namespace EDIImportSOR.Service
         ReferentielContext _contextReferentiel;
         private readonly IXmlImportService _xmlElementService;
         private readonly IUtilsService _utilsService;
-        private readonly ISftpClientFactory _sftpClientFactory;
-        private readonly ISftpClientOperations _sftpClientOperations;
+        private readonly ISftpSessionFactory _sftpSessionFactory;
+        private readonly ISftpFileOperations _sftpFileOperations;
         private readonly IXmlPathsProvider _xmlPathsProvider;
         private readonly IMessageApiClient _apiMessage;
         private readonly ILogService _logService;
-        private SftpClient sftp;
+        private ISftpSession sftp = null!;
         //string? modeImport;
         List<TranscodageCsp>? tRANSCODAGE_CSPs;
         List<TranscodageNaturecontrat>? tRANSCODAGE_NATURECONTRATs;
@@ -59,8 +56,8 @@ namespace EDIImportSOR.Service
             ReferentielContext contextReferentiel,
             IXmlImportService xmlElementService,
             IUtilsService utilsService,
-            ISftpClientFactory sftpClientFactory,
-            ISftpClientOperations sftpClientOperations,
+            ISftpSessionFactory sftpSessionFactory,
+            ISftpFileOperations sftpFileOperations,
             IXmlPathsProvider xmlPathsProvider,
             IEDIImportRecupUidService recupUidService,
             IMessageApiClient apiMessage,
@@ -71,8 +68,8 @@ namespace EDIImportSOR.Service
             _contextReferentiel = contextReferentiel;
             _xmlElementService = xmlElementService;
             _utilsService = utilsService;
-            _sftpClientFactory = sftpClientFactory;
-            _sftpClientOperations = sftpClientOperations;
+            _sftpSessionFactory = sftpSessionFactory;
+            _sftpFileOperations = sftpFileOperations;
             _xmlPathsProvider = xmlPathsProvider;
             _manageRecupUid = recupUidService;
             _apiMessage = apiMessage;
@@ -90,7 +87,7 @@ namespace EDIImportSOR.Service
             // SFTP connections are created and connected per-call (not in the
             // constructor) and always disconnected/disposed via the finally
             // block below, even when an exception is thrown mid-processing.
-            sftp = _sftpClientFactory.CreateClient();
+            sftp = _sftpSessionFactory.CreateSession();
             try
             {
                 sftp.Connect();
@@ -157,14 +154,14 @@ namespace EDIImportSOR.Service
                         #endregion Récupération du paramétrage pour chaque ETT
 
 
-                        List<ISftpFile> fichiers = new List<ISftpFile>();
+                        List<SftpFileEntry> fichiers = new List<SftpFileEntry>();
                         
                         bExistZip = false;
 
-                        fichiers.AddRange(_sftpClientOperations.ListDirectory(sftp, Exp_ChemRep, false));
+                        fichiers.AddRange(_sftpFileOperations.ListDirectory(sftp, Exp_ChemRep, false));
                         sCheminFichiersZip = _xmlPathsProvider.CheminFichiersZip;
                         // Récupérer les fichiers xml dans les fichiers zip | formatter les fichiers zip interne en xml
-                        foreach (SftpFile fileToDecompress in fichiers.Where(f => f.Name.EndsWith("zip")))
+                        foreach (SftpFileEntry fileToDecompress in fichiers.Where(f => f.Name.EndsWith("zip")))
                         {
                             bExistZip = true;
                             zipFiles.Add(fileToDecompress.Name, new List<string>()); // Utilisé pour re-compresser l'ensemble des logs à la fin du traitement
@@ -206,7 +203,7 @@ namespace EDIImportSOR.Service
                                         {
                                             sftp.UploadFile(fileStream, Exp_ChemRep + '/' + DecompressedFile.Name.Replace(".zip", ".xml"));
                                         }
-                                        while (sftp.Get(Exp_ChemRep + '/' + DecompressedFile.Name.Replace(".zip", ".xml")) == null) ;
+                                        while (!sftp.Exists(Exp_ChemRep + '/' + DecompressedFile.Name.Replace(".zip", ".xml"))) ;
                                         Console.WriteLine("Fichier extrait: {0}", DecompressedFile.Name.Replace(".zip", ".xml"));
                                     }
                                 }
@@ -224,7 +221,7 @@ namespace EDIImportSOR.Service
 
                             if (!sftp.Exists(sCheminFTPDestinationArchivage))
                                 sftp.CreateDirectory(sCheminFTPDestinationArchivage);
-                            sftp.Get(fileToDecompress.FullName).MoveTo(sCheminFTPDestinationArchivage + fileToDecompress.Name);
+                            sftp.MoveFile(fileToDecompress.FullName, sCheminFTPDestinationArchivage + fileToDecompress.Name);
 
 
                             // On recharge la liste des fichiers pour intégrer les xml extraits
@@ -245,7 +242,7 @@ namespace EDIImportSOR.Service
                         }
 
                         // Boucle sur les fichiers du répertoire actif
-                        foreach (SftpFile sFileFTP in fichiers.Where(x => !x.Name.Contains("Etablissement_Groupe_")
+                        foreach (SftpFileEntry sFileFTP in fichiers.Where(x => !x.Name.Contains("Etablissement_Groupe_")
                         ))
                         {                            
                             string sFileNameFTP = sFileFTP.Name;
@@ -340,7 +337,7 @@ namespace EDIImportSOR.Service
                                 //Créer un zip local contenant l'ensemble des retours des fichiers xml inclue dans le zip initial
                                 using (ZipArchive s = ZipFile.Open(zipPathTmp + "\\LOG_" + zip.Key, ZipArchiveMode.Create))
                                 {
-                                    List<ISftpFile> returnList = sftp.ListDirectory(Exp_ChemRepRetour).Where(e => !e.IsDirectory).ToList();
+                                    List<SftpFileEntry> returnList = sftp.ListDirectory(Exp_ChemRepRetour).Where(e => !e.IsDirectory).ToList();
 
                                     foreach (string file in returnList.Select(e => e.FullName))
                                     {
@@ -352,7 +349,7 @@ namespace EDIImportSOR.Service
 
                                             using (Stream stream = entry.Open())
                                             {
-                                                using (SftpFileStream fs = sftp.OpenRead(file))
+                                                using (Stream fs = sftp.OpenRead(file))
                                                 {
                                                     fs.CopyTo(stream);
                                                 }
@@ -368,7 +365,7 @@ namespace EDIImportSOR.Service
                                     {
                                         sftp.UploadFile(fileStream, Exp_ChemRepRetour + '/' + "LOG_" + zip.Key);
                                     }
-                                    while (sftp.Get(Exp_ChemRepRetour + '/' + "LOG_" + zip.Key) == null) ;
+                                    while (!sftp.Exists(Exp_ChemRepRetour + '/' + "LOG_" + zip.Key)) ;
                                     Console.WriteLine("Fichier zip {0} créé et déposé dans le répertoire de sortie", "LOG_" + zip.Key);
                                 }
                             }
@@ -471,7 +468,7 @@ namespace EDIImportSOR.Service
                             _logService.WriteLog("Erreur à l'ajout dans le fichier XML");
                         }
                         XdocOutput.Save(msFichierGenere);
-                        _sftpClientOperations.UploadAndArchive(sftp, sCheminFTP, msFichierGenere);
+                        _sftpFileOperations.UploadAndArchive(sftp, sCheminFTP, msFichierGenere);
                         /* Gestion du fichier lu */
                         // Archivage du fichier lu
                         LireXml.Close();
