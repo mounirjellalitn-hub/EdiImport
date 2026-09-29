@@ -18,7 +18,10 @@ public interface IXmlStreamValidator
     /// <paramref name="onElement"/> returns <c>false</c> to stop reading
     /// immediately (e.g. once the caller already knows the document is
     /// invalid and does not need to inspect the rest of the stream).
-    /// Returns false if the underlying reader reports validation errors.
+    /// No <see cref="System.Xml.Schema.ValidationEventHandler"/> is
+    /// registered, so (matching the original implementation) schema
+    /// validation errors make the underlying <see cref="XmlReader"/> throw;
+    /// callers are expected to catch that exception themselves.
     /// </summary>
     bool Validate(TextReader xmlReader, string? schemaPath, Func<XmlReader, bool>? onElement = null);
 }
