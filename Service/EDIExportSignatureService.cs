@@ -1,4 +1,5 @@
 ﻿using EDIImportSOR.Consumer;
+using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Infrastructure;
 using EDIImportSOR.Model.Af.Enums;
 using EDIImportSOR.Model.Contexts.EdiImport;
@@ -29,7 +30,7 @@ namespace EDIImportSOR.Service
         private readonly IXmlExportService _xmlBuilderService;
         private readonly IUtilsService _utilityService;
         private readonly ILogService _logService;
-        SftpClient sftp;
+        private readonly ISftpConnectionInfoProvider _sftpConnectionInfoProvider;
         string? msCheminImport;
         string? modeImport;
         DateTime HeureDebut;
@@ -39,20 +40,15 @@ namespace EDIImportSOR.Service
 
         #region Constructeur
         public EDIExportSignatureService(IConfiguration config, IXmlExportService xmlBuilderService, IUtilsService utilityService,
-            ILogService logService, ContextSorBackOffice contextSorAkto, ImportEdiContext contextEdiImport)
+            ILogService logService, ContextSorBackOffice contextSorAkto, ImportEdiContext contextEdiImport, ISftpConnectionInfoProvider sftpConnectionInfoProvider)
         {
-            Renci.SshNet.ConnectionInfo connectionInfo = new PasswordConnectionInfo(
-                                                config.GetValue<string>("SftpAccess:FtpIP"),
-                                                config.GetValue<int>("SftpAccess:FtpPort"),
-                                                config.GetValue<string>("SftpAccess:FtpUser"),
-                                                config.GetValue<string>("SftpAccess:FtpPassword"));
-            sftp = new SftpClient(connectionInfo);
             _config = config;
             _xmlBuilderService = xmlBuilderService;
             _utilityService = utilityService;
             _logService = logService;
             _contextEdiImport = contextEdiImport;
             _contextSorAkto = contextSorAkto;
+            _sftpConnectionInfoProvider = sftpConnectionInfoProvider;
 
         }
         //
@@ -1114,11 +1110,7 @@ namespace EDIImportSOR.Service
             {
                 if (modeleExports.Any())
                 {
-                    Renci.SshNet.ConnectionInfo connectionInfo = new PasswordConnectionInfo(
-                                               _config.GetValue<string>("SftpAccess:FtpIP"),
-                                               _config.GetValue<int>("SftpAccess:FtpPort"),
-                                               _config.GetValue<string>("SftpAccess:FtpUser"),
-                                               _config.GetValue<string>("SftpAccess:FtpPassword"));
+                    Renci.SshNet.ConnectionInfo connectionInfo = _sftpConnectionInfoProvider.CreateConnectionInfo();
                     XmlElement Contenus = null;
                     XmlDocument XdocOutput = new XmlDocument();
                     string sDateTmp = DateTime.Now.Year.ToString()
@@ -1224,11 +1216,7 @@ namespace EDIImportSOR.Service
             bool exportreussi;
             try
             {
-                Renci.SshNet.ConnectionInfo connectionInfo = new PasswordConnectionInfo(
-                                              _config.GetValue<string>("SftpAccess:FtpIP"),
-                                              _config.GetValue<int>("SftpAccess:FtpPort"),
-                                              _config.GetValue<string>("SftpAccess:FtpUser"),
-                                              _config.GetValue<string>("SftpAccess:FtpPassword"));
+                Renci.SshNet.ConnectionInfo connectionInfo = _sftpConnectionInfoProvider.CreateConnectionInfo();
 
                 var groupsByVirement = modeleExports
                     .GroupBy(d => new { d.NumVirement, d.DateRemboursement })
@@ -1335,11 +1323,7 @@ namespace EDIImportSOR.Service
             bool exportreussi;
             try
             {
-                Renci.SshNet.ConnectionInfo connectionInfo = new PasswordConnectionInfo(
-                                              _config.GetValue<string>("SftpAccess:FtpIP"),
-                                              _config.GetValue<int>("SftpAccess:FtpPort"),
-                                              _config.GetValue<string>("SftpAccess:FtpUser"),
-                                              _config.GetValue<string>("SftpAccess:FtpPassword"));
+                Renci.SshNet.ConnectionInfo connectionInfo = _sftpConnectionInfoProvider.CreateConnectionInfo();
 
                 var groupsByVirement = modeleExports
                     .GroupBy(d => new { d.NumVirement, d.DateRemboursement })
@@ -1445,11 +1429,7 @@ namespace EDIImportSOR.Service
             {
                 if (modeleExports.Any())
                 {
-                    Renci.SshNet.ConnectionInfo connectionInfo = new PasswordConnectionInfo(
-                                                  _config.GetValue<string>("SftpAccess:FtpIP"),
-                                                  _config.GetValue<int>("SftpAccess:FtpPort"),
-                                                  _config.GetValue<string>("SftpAccess:FtpUser"),
-                                                  _config.GetValue<string>("SftpAccess:FtpPassword"));
+                    Renci.SshNet.ConnectionInfo connectionInfo = _sftpConnectionInfoProvider.CreateConnectionInfo();
                     string cheminLocal = _config.GetValue<string>("CheminReseau:CheminFichiersExport") + "\\" + _config.GetValue<string>("CheminReseau:cheminRepRetourFTP");
 
                     var groupsByVirement = modeleExports

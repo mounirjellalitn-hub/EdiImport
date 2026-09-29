@@ -1,7 +1,7 @@
 ﻿
+using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Model.Contexts.EdiImport;
 using EDIImportSOR.Utils;
-using Microsoft.Extensions.Configuration;
 using System.Xml;
 
 namespace EDIImportSOR.Services;
@@ -11,15 +11,21 @@ namespace EDIImportSOR.Services;
 /// </summary>
 public sealed class XmlExportService : IXmlExportService
 {
-    private readonly IConfiguration _configuration;
     private readonly ILogService _logger;
     private readonly IUtilsService _utilsService;
-    private string msFichierGenere = "";
-    public XmlExportService(IConfiguration configuration, ILogService logger, IUtilsService utilsService)
+    private readonly IXmlPathsProvider _xmlPathsProvider;
+    private readonly IXmlDocumentBuilder _xmlDocumentBuilder;
+
+    public XmlExportService(
+        ILogService logger,
+        IUtilsService utilsService,
+        IXmlPathsProvider xmlPathsProvider,
+        IXmlDocumentBuilder xmlDocumentBuilder)
     {
-        _configuration = configuration;
         _logger = logger;
         _utilsService = utilsService;
+        _xmlPathsProvider = xmlPathsProvider;
+        _xmlDocumentBuilder = xmlDocumentBuilder;
     }
    
     public bool CreateXmlReturnForFtp(
@@ -34,10 +40,16 @@ public sealed class XmlExportService : IXmlExportService
 
         try
         {
-            var returnFtpPath = _configuration.GetValue<string>("CheminReseau:cheminRepRetourFTP")
-                ?? throw new InvalidOperationException("CheminReseau:cheminRepRetourFTP configuration is missing");
-            var exportPath = _configuration.GetValue<string>("CheminReseau:CheminFichiersXMLExportSignature")
-                ?? throw new InvalidOperationException("CheminReseau:CheminFichiersXMLExportSignature configuration is missing");
+            var returnFtpPath = _xmlPathsProvider.CheminRepRetourFTP;
+            var exportPath = _xmlPathsProvider.CheminFichiersXMLExportSignature;
+            if (string.IsNullOrEmpty(returnFtpPath))
+            {
+                throw new InvalidOperationException("CheminReseau:cheminRepRetourFTP configuration is missing");
+            }
+            if (string.IsNullOrEmpty(exportPath))
+            {
+                throw new InvalidOperationException("CheminReseau:CheminFichiersXMLExportSignature configuration is missing");
+            }
 
             completeFilePath = Path.Combine(exportPath, returnFtpPath);
 
@@ -169,15 +181,8 @@ public sealed class XmlExportService : IXmlExportService
         try
         {
             filePath = Path.Combine(filePath, title);
-            document.RemoveAll();
-
-            var xmlDeclaration = document.CreateXmlDeclaration("1.0", "utf-8", null);
-            var transmissionNode = document.CreateElement(Constants.Transmission);
-
-            document.InsertBefore(xmlDeclaration, document.DocumentElement);
-            document.AppendChild(transmissionNode);
-
-            contentElement = transmissionNode;
+            _xmlDocumentBuilder.ResetDocument(document);
+            contentElement = _xmlDocumentBuilder.CreateRootElement(document, Constants.Transmission);
             return true;
         }
         catch (Exception exc)
@@ -194,27 +199,7 @@ public sealed class XmlExportService : IXmlExportService
         bool isChild,
         string value)
     {
-        try
-        {
-            if (isChild)
-            {
-                document.DocumentElement?.PrependChild(newElement);
-            }
-            else
-            {
-                if (!string.IsNullOrEmpty(value))
-                {
-                    newElement.InnerText = value;
-                }
-                parentElement.AppendChild(newElement);
-            }
-            return true;
-        }
-        catch (Exception exc)
-        {
-            _logger.WriteLog(exc);
-            return false;
-        }
+        return _xmlDocumentBuilder.AppendOrPrependChild(document, parentElement, newElement, isChild, value);
     }
 
     private bool CreateStandardContentTags(
@@ -324,15 +309,13 @@ public sealed class XmlExportService : IXmlExportService
     {
         try
         {
-            //string sCheminInitial = System.Configuration.ConfigurationManager.AppSettings["CheminFichiersExport"];
-            string sCheminInitial = _configuration.GetValue<string>("CheminReseau:CheminFichiersExport") ?? "";
-            DirectoryInfo oIoDir = null;
+            string sCheminInitial = _xmlPathsProvider.CheminFichiersExport;
 
             msFichierGenere = sCheminInitial + msFichierGenere;
-            msFichierGenere += _configuration.GetValue<string>("CheminReseau:FinChemin");
+            msFichierGenere += _xmlPathsProvider.FinChemin;
 
             // Récupère le répertoire généré
-            oIoDir = new System.IO.DirectoryInfo(msFichierGenere);
+            var oIoDir = new System.IO.DirectoryInfo(msFichierGenere);
             if (!Directory.Exists(oIoDir.FullName))
                 Directory.CreateDirectory(oIoDir.FullName);
             // Création du fichier vide
@@ -362,14 +345,10 @@ public sealed class XmlExportService : IXmlExportService
     {
         try
         {
-            string cheminRepRetourFTP = _configuration.GetValue<string>("CheminReseau:cheminRepRetourFTP") ?? "";
-            string sCheminInitial = _configuration.GetValue<string>("CheminReseau:CheminFichiersXMLExportSignature") ?? "";
-            DirectoryInfo oIoDir = null;
+            string cheminRepRetourFTP = _xmlPathsProvider.CheminRepRetourFTP;
+            string sCheminInitial = _xmlPathsProvider.CheminFichiersXMLExportSignature;
 
-            msCheminCompletFicherCree = sCheminInitial + "\\" + cheminRepRetourFTP + "\\";
-
-            // Récupère le répertoire généré
-            oIoDir = new System.IO.DirectoryInfo(msCheminCompletFicherCree);
+            msCheminCompletFicherCree = Path.Combine(sCheminInitial, cheminRepRetourFTP) + Path.DirectorySeparatorChar;
 
             // Création du fichier vide
             if (!CreerXML(XdocOutput, sFileName, ref msCheminCompletFicherCree, ref Contenus))
@@ -377,7 +356,6 @@ public sealed class XmlExportService : IXmlExportService
                 _logger.WriteLog("Erreur sur Creer_XML à l'appel de CreerXML (fichier " + sFileName + ")");
                 return false;
             }
-            //				msCheminCompletFicherCree = msCheminCompletFicherCree + "\\"+ sFileName;
         }
         catch (Exception exc)
         {
@@ -401,22 +379,8 @@ public sealed class XmlExportService : IXmlExportService
         {
             msFichierGenere += sTitre;
 
-            //Efface le contenu du XmlDoc
-            XmlDoc.RemoveAll();
-
-            // Creer la balise de declaration
-            XmlDeclaration xmlDeclaration = XmlDoc.CreateXmlDeclaration("1.0", "utf-8", null);
-
-            #region Creer le noeud racine du document XML : Transmission
-
-            XmlElement Node_Transmission = XmlDoc.CreateElement("Transmission");
-
-            XmlDoc.InsertBefore(xmlDeclaration, XmlDoc.DocumentElement);
-            XmlDoc.AppendChild(Node_Transmission);
-
-            #endregion
-
-            Contenus = Node_Transmission;
+            _xmlDocumentBuilder.ResetDocument(XmlDoc);
+            Contenus = _xmlDocumentBuilder.CreateRootElement(XmlDoc, Constants.Transmission);
         }
         catch (Exception exc)
         {
@@ -436,24 +400,7 @@ public sealed class XmlExportService : IXmlExportService
     /// </summary>
     public bool CreerElementXML(XmlDocument XmlDoc, XmlElement ElemParent, XmlElement NomElement, bool Enfant, string sValues)
     {
-        try
-        {
-            if (Enfant)
-                XmlDoc.DocumentElement.PrependChild(NomElement);
-            else
-            {
-                if (sValues != null && sValues != "")
-                    NomElement.InnerText = sValues;
-
-                ElemParent.AppendChild(NomElement);
-            }
-        }
-        catch (Exception exc)
-        {
-            _logger.WriteLog(exc);
-            return false;
-        }
-        return true;
+        return _xmlDocumentBuilder.AppendOrPrependChild(XmlDoc, ElemParent, NomElement, Enfant, sValues);
     }
 
 
@@ -477,7 +424,7 @@ public sealed class XmlExportService : IXmlExportService
 
             if (!CreerElementXML(XmlDoc, ElemParent, Contenus, true, ""))
             {
-                _logger.WriteLog("Erreur sur Creer_XML pour le fichier " + msFichierGenere + "\n Appel à moElementBalisesXML.CreerElementXML");
+                _logger.WriteLog("Erreur sur Creer_XML pour le fichier " + typeDossier + "\n Appel à moElementBalisesXML.CreerElementXML");
                 return false;
             }
 
@@ -485,7 +432,7 @@ public sealed class XmlExportService : IXmlExportService
             if (!CreateBaliseContenusRejet(XmlDoc, iRang, Contenus, Dos_ref_ett,
                 Dos_ref_stagiaire, Dos_ref_fafTT, Dos_motifs))
             {
-                _logger.WriteLog("Erreur sur Creer_XML pour le fichier " + msFichierGenere + "\n Appel à CreateBaliseContenus");
+                _logger.WriteLog("Erreur sur Creer_XML pour le fichier " + typeDossier + "\n Appel à CreateBaliseContenus");
                 return false;
             }
 
@@ -541,7 +488,7 @@ public sealed class XmlExportService : IXmlExportService
 
             if (!CreerElementXML(XmlDoc, ElemParent, Contenus, true, ""))
             {
-                _logger.WriteLog("Erreur sur Creer_XML pour le fichier " + msFichierGenere + "\n Appel à moElementBalisesXML.CreerElementXML");
+                _logger.WriteLog("Erreur sur Creer_XML pour le fichier " + export.TypeDossier + "\n Appel à moElementBalisesXML.CreerElementXML");
                 return false;
             }
 
@@ -549,7 +496,7 @@ public sealed class XmlExportService : IXmlExportService
             if (!CreateBaliseContenus(XmlDoc, iRang, Contenus, export,/* Dos_RefStagiaire, Dos_DatSignature, Dos_MtRemb, 0, 0, Dos_Commentaire, Dos_NumVersement,
                                             Dos_Nom, Dos_Prenom, Dos_RefETT, Dos_DatDebutForm, Dos_DatFinForm, Dos_Intitule,*/ sMessage))
             {
-                _logger.WriteLog("Erreur sur Creer_XML pour le fichier " + msFichierGenere + "\n Appel à CreateBaliseContenus");
+                _logger.WriteLog("Erreur sur Creer_XML pour le fichier " + export.TypeDossier + "\n Appel à CreateBaliseContenus");
                 return false;
             }
 
@@ -838,7 +785,7 @@ public sealed class XmlExportService : IXmlExportService
 
             if (!CreerElementXML(XmlDoc, ElemParent, Contenus, true, ""))
             {
-                _logger.WriteLog("Erreur sur Creer_XML pour le fichier " + msFichierGenere + "\n Appel à moElementBalisesXML.CreerElementXML");
+                _logger.WriteLog("Erreur sur Creer_XML pour le fichier " + Constants.DossierPro + "\n Appel à moElementBalisesXML.CreerElementXML");
                 return false;
             }
 
@@ -846,7 +793,7 @@ public sealed class XmlExportService : IXmlExportService
             if (!CreateBaliseContenusPro(XmlDoc, iRang, Contenus, export,/* Dos_RefAtp, Dos_RefStagiaire, Dos_DatSignature, Dos_MtRemb, Dos_Commentaire,
                     Dos_NumVersement, Dos_Nom, Dos_RefContrat, Dos_RefETT, Dos_DatDebutForm, Dos_DatFinForm, Dos_Intitule, Dos_DureeFormEnt, Dos_DureeFormExt, Dos_DureeFormBilan,*/ sMessage))
             {
-                _logger.WriteLog("Erreur sur Creer_XML pour le fichier " + msFichierGenere + "\n Appel à CreateBaliseContenusPro");
+                _logger.WriteLog("Erreur sur Creer_XML pour le fichier " + Constants.DossierPro + "\n Appel à CreateBaliseContenusPro");
                 return false;
             }
 

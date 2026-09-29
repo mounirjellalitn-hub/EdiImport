@@ -11,7 +11,7 @@ namespace EDIImportSOR.Services
         void ListDirectory(SftpClient client, string dirName, bool indFilesInSubDirectory, ref List<ISftpFile> files);
         StringReader readFileAsUtf8Text(StreamReader text);
         StringReader readFileAsUtf8(string fileName);
-        bool BackUp(string sFileFullName, string cheminDestination);
+        bool BackUp(string sFileFullName, string? cheminDestination);
         /// <summary>
         /// Creates a final directory with optional date-based subdirectory
         /// </summary>

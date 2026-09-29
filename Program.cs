@@ -1,6 +1,8 @@
 ﻿
 using EDIImportSOR.Consumer;
+using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Infrastructure;
+using EDIImportSOR.Infrastructure.Services;
 using EDIImportSOR.Model.Contexts.EdiImport;
 using EDIImportSOR.Model.Contexts.Referentiel;
 using EDIImportSOR.Model.Contexts.SorAkto;
@@ -16,6 +18,20 @@ var builder = WebApplication.CreateBuilder(args);
 // Register services
 builder.Services.AddSingleton<HttpClient>();
 builder.Services.AddSingleton<ILogService, LogService>();
+
+// Infrastructure adapters used by the XML/SFTP application services below.
+// These are stateless wrappers around configuration and the Renci.SshNet /
+// System.Xml APIs, so they are safe to register as singletons alongside the
+// legacy services that consume them.
+builder.Services.AddSingleton<ISftpConnectionInfoProvider, SftpConnectionInfoProvider>();
+builder.Services.AddSingleton<ISftpTransferService, SftpTransferService>();
+builder.Services.AddSingleton<ISftpClientOperations, SftpClientOperations>();
+builder.Services.AddSingleton<IFileArchiveService, FileArchiveService>();
+builder.Services.AddSingleton<ITextEncodingService, TextEncodingService>();
+builder.Services.AddSingleton<IXmlPathsProvider, XmlPathsProvider>();
+builder.Services.AddSingleton<IXmlDocumentBuilder, XmlDocumentBuilder>();
+builder.Services.AddSingleton<IXmlStreamValidator, XmlStreamValidator>();
+
 builder.Services.AddSingleton<IUtilsService, UtilsService>();
 builder.Services.AddSingleton<IXmlImportService, XmlImportService>();
 builder.Services.AddSingleton<IXmlExportService, XmlExportService>();

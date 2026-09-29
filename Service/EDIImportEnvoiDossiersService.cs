@@ -68,8 +68,6 @@ namespace EDIImportSOR.Service
             _xmlElementService = xmlElementService;
             _utilsService = utilsService;
             _sftpClientFactory = sftpClientFactory;
-            sftp = _sftpClientFactory.CreateClient();
-            sftp.Connect();
             _apiMessage = apiMessage;
             _logService = logService;            
            // msCheminImport = config.GetValue<string>("CheminReseau:CheminFichiersXMLImport");
@@ -84,6 +82,33 @@ namespace EDIImportSOR.Service
         /// Parcourir tous les répetroires du serveux sftp et envoyer les données à SOR
         /// </summary>
         public bool ImportEDIFichiersXML(NomEtapeEnum nomEtape)
+        {
+            // SFTP connections are created and connected per-call (not in the
+            // constructor) and always disconnected/disposed via the finally
+            // block below, even when an exception is thrown mid-processing.
+            sftp = _sftpClientFactory.CreateClient();
+            try
+            {
+                sftp.Connect();
+                return ImportEDIFichiersXMLCore(nomEtape);
+            }
+            finally
+            {
+                try
+                {
+                    if (sftp.IsConnected)
+                    {
+                        sftp.Disconnect();
+                    }
+                }
+                finally
+                {
+                    sftp.Dispose();
+                }
+            }
+        }
+
+        private bool ImportEDIFichiersXMLCore(NomEtapeEnum nomEtape)
         {
             try
             {
@@ -354,7 +379,8 @@ namespace EDIImportSOR.Service
 
                       
                     }
-                    sftp.Disconnect();
+                    // Disconnection is now handled centrally by ImportEDIFichiersXML's
+                    // finally block, so that it also runs when an exception is thrown.
                     if (!bAuMoinsUnFichierTraite)
                     {
                         _logService.WriteLog("Aucun fichier à traiter", false);

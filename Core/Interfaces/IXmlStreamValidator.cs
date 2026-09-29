@@ -1,0 +1,21 @@
+﻿using System.Xml;
+
+namespace EDIImportSOR.Core.Interfaces;
+
+/// <summary>
+/// Streams an XML document (from a file, or from any other text source such
+/// as a remote SFTP file) through an <see cref="XmlReader"/>, optionally
+/// validating it against an XSD schema, and invokes a callback for every
+/// element encountered so that callers can apply their own business rules
+/// (e.g. checking for unknown/expected tag names).
+/// </summary>
+public interface IXmlStreamValidator
+{
+    /// <summary>
+    /// Reads through <paramref name="xmlReader"/>, validating against
+    /// <paramref name="schemaPath"/> when provided, invoking
+    /// <paramref name="onElement"/> for every element node encountered.
+    /// Returns false if the underlying reader reports validation errors.
+    /// </summary>
+    bool Validate(TextReader xmlReader, string? schemaPath, Action<XmlReader>? onElement = null);
+}

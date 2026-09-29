@@ -1,35 +1,31 @@
-﻿using EDIImportSOR.Utils;
-using Microsoft.Extensions.Configuration;
+﻿using EDIImportSOR.Core.Interfaces;
+using EDIImportSOR.Utils;
 using Renci.SshNet;
 using System.Xml;
-using System.Xml.Schema;
 
 namespace EDIImportSOR.Services
 {
     public class XmlImportService : IXmlImportService
     {
+        private readonly ILogService _logService;
+        private readonly IUtilsService _utilsService;
+        private readonly IXmlPathsProvider _xmlPathsProvider;
+        private readonly IXmlDocumentBuilder _xmlDocumentBuilder;
+        private readonly IXmlStreamValidator _xmlStreamValidator;
 
-        ILogService _logService;
-        IConfiguration _configuration;
-        IUtilsService _utilsService;
-        private string msFichierGenere = "";
-        private string msRepFichiersGeneres = "";
-        private string msChemRep = "";
-
-        public XmlImportService(IConfiguration configuration, ILogService logService, IUtilsService utilsService)
+        public XmlImportService(
+            ILogService logService,
+            IUtilsService utilsService,
+            IXmlPathsProvider xmlPathsProvider,
+            IXmlDocumentBuilder xmlDocumentBuilder,
+            IXmlStreamValidator xmlStreamValidator)
         {
             _logService = logService;
-            _configuration = configuration;
             _utilsService = utilsService;
+            _xmlPathsProvider = xmlPathsProvider;
+            _xmlDocumentBuilder = xmlDocumentBuilder;
+            _xmlStreamValidator = xmlStreamValidator;
         }
-
-        public string ChemRep
-        {
-            set { msChemRep = value; }
-            get { return msChemRep; }
-        }
-
-
 
         /// <summary>
         /// Création du fichier XML de retour
@@ -44,24 +40,17 @@ namespace EDIImportSOR.Services
         {
             try
             {
-                string sCheminInitial = _configuration.GetValue<string>("CheminReseau:CheminFichiersXMLExport") + @"\" + ChemRep + @"\" ?? "";
-                DirectoryInfo oIoDir;
+                string sCheminInitial = Path.Combine(_xmlPathsProvider.CheminFichiersXMLExport, ChemRep) + Path.DirectorySeparatorChar;
+                string repFichiersGeneres = "";
 
-                // crée un nouveau répertoire par jour (s'il n'existe pas)
-                //				if (archiver)
-                //				{
-                if (!_utilsService.CreateFinalDir(sCheminInitial, ref msRepFichiersGeneres, archiver))
+                if (!_utilsService.CreateFinalDir(sCheminInitial, ref repFichiersGeneres, archiver))
                 {
                     _logService.WriteLog("Erreur sur Creer_XML à l'appel de moUtils.CreateFinalDir");
                     return false;
                 }
-                //				}
-
-                // Récupère le répertoire généré
-                oIoDir = new System.IO.DirectoryInfo(msRepFichiersGeneres);
 
                 // Création du fichier vide
-                if (!CreerXML(XdocOutput, sFileName, ref msFichierGenere, ref Contenus, extentionFichierRetour))
+                if (!CreerXML(XdocOutput, sFileName, repFichiersGeneres, ref msFichierGenere, ref Contenus, extentionFichierRetour))
                 {
                     _logService.WriteLog("Erreur sur Creer_XML à l'appel de CreerXML (fichier " + sFileName + ")");
                     return false;
@@ -76,57 +65,34 @@ namespace EDIImportSOR.Services
         }
 
         /// <summary>
-        /// Lance la création d'un fichier xml
+        /// Lance la création d'un fichier xml, avec modification optionnelle de l'extension
         /// </summary>
         /// <param name="XmlDoc">Document XML en sortie</param>
         /// <param name="sTitre">Nom du fichier XML généré correspondant au du document XML</param>
+        /// <param name="repFichiersGeneres">Répertoire dans lequel le fichier est généré</param>
         /// <param name="msFichierGenere">Nom du fichier XML généré y compris le chemin complet correspondant au du document XML</param>
         /// <param name="Contenus">Nom de la balise racine du document XML en sortie</param>
-        public bool CreerXML(XmlDocument XmlDoc, string sTitre, ref string msFichierGenere, ref XmlElement Contenus)
-        {
-            return this.CreerXML(XmlDoc, sTitre, ref msFichierGenere, ref Contenus);
-        }
-        /// <summary>
-        /// Lance la création d'un fichier xml avec modification de l'extention
-        /// </summary>
-        /// <param name="XmlDoc">Document XML en sortie</param>
-        /// <param name="sTitre">Nom du fichier XML généré correspondant au du document XML</param>
-        /// <param name="msFichierGenere">Nom du fichier XML généré y compris le chemin complet correspondant au du document XML</param>
-        /// <param name="Contenus">Nom de la balise racine du document XML en sortie</param>
-        /// <param name="extentionFichierRetour">Extension jdu fichier en sortie</param>
-        public bool CreerXML(XmlDocument XmlDoc, string sTitre, ref string msFichierGenere, ref XmlElement Contenus, string extentionFichierRetour)
+        /// <param name="extentionFichierRetour">Extension du fichier en sortie</param>
+        public bool CreerXML(XmlDocument XmlDoc, string sTitre, string repFichiersGeneres, ref string msFichierGenere, ref XmlElement Contenus, string? extentionFichierRetour)
         {
             try
             {
-                string sCheminInitial = _configuration.GetValue<string>("CheminReseau:CheminFichiersXMLCrees") ?? "";
-                string sCheminXsd = _configuration.GetValue<string>("CheminReseau:CheminXSD") ?? "";
+                msFichierGenere = repFichiersGeneres + sTitre;
 
-                msFichierGenere = msRepFichiersGeneres + sTitre;
-
-                if (null != extentionFichierRetour)
+                if (extentionFichierRetour != null && msFichierGenere.EndsWith(".xml"))
                 {
-                    if (null != msFichierGenere && msFichierGenere.EndsWith(".xml"))
-                    {
-                        msFichierGenere = msFichierGenere.Substring(0, msFichierGenere.Length - 4);
-                        msFichierGenere += "." + extentionFichierRetour;
-                    }
+                    msFichierGenere = msFichierGenere.Substring(0, msFichierGenere.Length - 4);
+                    msFichierGenere += "." + extentionFichierRetour;
                 }
 
-                //Efface le contenu du XmlDoc
-                XmlDoc.RemoveAll();
-
-                // Creer la balise de declaration
-                XmlDeclaration xmlDeclaration = XmlDoc.CreateXmlDeclaration("1.0", "utf-8", null);
+                _xmlDocumentBuilder.ResetDocument(XmlDoc);
 
                 // Creer le noeud racine : Transmission
-                XmlElement Node_Transmission = XmlDoc.CreateElement(Constants.Transmission);
-                XmlDoc.InsertBefore(xmlDeclaration, XmlDoc.DocumentElement);
+                XmlElement Node_Transmission = _xmlDocumentBuilder.CreateRootElement(XmlDoc, Constants.Transmission);
 
                 // Creer le noeud : Emetteur
-                XmlElement Node_Emetteur = XmlDoc.CreateElement(Constants.Emetteur);
+                XmlElement Node_Emetteur = _xmlDocumentBuilder.CreateElement(XmlDoc, Constants.Emetteur);
                 Node_Transmission.AppendChild(Node_Emetteur);
-
-                XmlDoc.AppendChild(Node_Transmission);
 
                 Contenus = Node_Transmission;
             }
@@ -148,24 +114,7 @@ namespace EDIImportSOR.Services
         /// </summary>
         public bool CreerElementXML(XmlDocument XmlDoc, XmlElement ElemParent, XmlElement NomElement, bool Enfant, string sValues)
         {
-            try
-            {
-                if (Enfant && XmlDoc.DocumentElement != null)
-                    XmlDoc.DocumentElement.PrependChild(NomElement);
-                else
-                {
-                    if (sValues != null && sValues != "")
-                        NomElement.InnerText = sValues;
-                    ElemParent.AppendChild(NomElement);
-                }
-            }
-            catch (Exception exc)
-            {
-                _logService.WriteLog(exc);
-                return false;
-            }
-            return true;
-
+            return _xmlDocumentBuilder.AppendOrPrependChild(XmlDoc, ElemParent, NomElement, Enfant, sValues);
         }
 
         /// <summary>
@@ -175,25 +124,17 @@ namespace EDIImportSOR.Services
         /// <param name="sType">Type de la vérification</param>
         public bool ValidateXml(string sXmlGenere, string sType)
         {
-            string msSchemaXSD = _configuration.GetValue<string>("CheminReseau:CheminXSD_Entrant") ?? "";
             try
             {
-                XmlReaderSettings settings = new XmlReaderSettings();
-                settings.DtdProcessing = DtdProcessing.Parse;
-                settings.ValidationType = ValidationType.Schema;
-                settings.ValidationFlags |= XmlSchemaValidationFlags.ReportValidationWarnings;
-
-                if (sType == "Retour" && !string.IsNullOrEmpty(msSchemaXSD))
+                string? schemaPath = null;
+                if (sType == "Retour" && !string.IsNullOrEmpty(_xmlPathsProvider.CheminXSDEntrant))
                 {
-                    XmlSchemaSet schemas = new XmlSchemaSet();
-                    schemas.Add(null, msSchemaXSD);
-                    settings.Schemas = schemas;
+                    schemaPath = _xmlPathsProvider.CheminXSDEntrant;
                 }
 
-                using (XmlReader oXmlReader = XmlReader.Create(_utilsService.readFileAsUtf8(sXmlGenere), settings))
+                using (var reader = _utilsService.readFileAsUtf8(sXmlGenere))
                 {
-                    while (oXmlReader.Read())
-                    { }
+                    _xmlStreamValidator.Validate(reader, schemaPath);
                 }
 
                 _logService.WriteLog("Fichier xml " + sXmlGenere + " validé");
@@ -205,57 +146,55 @@ namespace EDIImportSOR.Services
             }
             return true;
         }
+
         public bool ValidateXmlFTP(SftpClient sftpClient, string filePath, string sFileName, string sType)
         {
             try
             {
-                XmlReaderSettings settings = new XmlReaderSettings();
-                settings.DtdProcessing = DtdProcessing.Parse;
-                settings.ValidationType = ValidationType.Schema;
-
-                string msSchemaXSD = _configuration.GetValue<string>("CheminReseau:CheminXSD_Entrant") ?? "";
-
-                if (sType == "Retour" && !string.IsNullOrEmpty(msSchemaXSD))
+                string? schemaPath = null;
+                if (sType == "Retour" && !string.IsNullOrEmpty(_xmlPathsProvider.CheminXSDEntrant))
                 {
-                    XmlSchemaSet schemas = new XmlSchemaSet();
-                    schemas.Add(null, msSchemaXSD);
-                    settings.Schemas = schemas;
-                    settings.ValidationFlags |= XmlSchemaValidationFlags.ReportValidationWarnings;
+                    schemaPath = _xmlPathsProvider.CheminXSDEntrant;
                 }
 
                 List<string> balisesInconnues = new List<string>();
                 bool balisesInconnuesExistantes = false;
                 bool baliseTransmissionExistante = false;
+                bool fichierVide = false;
 
-                using (XmlReader oXmlReader = XmlReader.Create(sftpClient.OpenText(filePath), settings))
+                using (var reader = sftpClient.OpenText(filePath))
                 {
-                    while (oXmlReader.Read())
+                    _xmlStreamValidator.Validate(reader, schemaPath, xmlReader =>
                     {
-                        if (oXmlReader.NodeType == XmlNodeType.Element)
+                        if (fichierVide)
                         {
-                            if (!baliseTransmissionExistante)
+                            return;
+                        }
+
+                        if (!baliseTransmissionExistante)
+                        {
+                            if (xmlReader.Name == Constants.Transmission)
                             {
-                                if (oXmlReader.Name == Constants.Transmission)
-                                {
-                                    baliseTransmissionExistante = true;
-                                }
-                                else
-                                {
-                                    _logService.WriteLog("KO fichier vide");
-                                    return false;
-                                }
+                                baliseTransmissionExistante = true;
                             }
-                            if (!EstBaliseConnue(oXmlReader.Name) && !balisesInconnues.Contains(oXmlReader.Name))
+                            else
                             {
-                                _logService.WriteLog("KO balise inconnue: " + oXmlReader.Name);
-                                balisesInconnuesExistantes = true;
-                                balisesInconnues.Add(oXmlReader.Name);
+                                _logService.WriteLog("KO fichier vide");
+                                fichierVide = true;
+                                return;
                             }
                         }
-                    }
+
+                        if (!EstBaliseConnue(xmlReader.Name) && !balisesInconnues.Contains(xmlReader.Name))
+                        {
+                            _logService.WriteLog("KO balise inconnue: " + xmlReader.Name);
+                            balisesInconnuesExistantes = true;
+                            balisesInconnues.Add(xmlReader.Name);
+                        }
+                    });
                 }
 
-                if (balisesInconnuesExistantes)
+                if (fichierVide || balisesInconnuesExistantes)
                     return false;
 
                 _logService.WriteLog("Fichier xml " + sFileName + " validé");
@@ -267,11 +206,11 @@ namespace EDIImportSOR.Services
             }
             return true;
         }
+
         /// <summary>
         /// 
         /// </summary>
-        /// <param name="cheminSource"></param>
-        /// <param name="cheminDestination"></param>
+        /// <param name="sFileFullName"></param>
         /// <returns></returns>
         public bool ArchiverFichierCourant(string sFileFullName)
         {
@@ -354,9 +293,6 @@ namespace EDIImportSOR.Services
             return ok;
         }
 
-
-
-
         /// <summary>
         /// Alimentation du fichier XML
         /// </summary>
@@ -373,14 +309,14 @@ namespace EDIImportSOR.Services
 
                 if (!CreerElementXML(XmlDoc, ElemParent, Contenu, true, ""))
                 {
-                    _logService.WriteLog("Erreur sur Creer_XML pour le fichier " + msFichierGenere + "\n Appel à moElementBalisesXML.CreerElementXML");
+                    _logService.WriteLog("Erreur sur Creer_XML pour le dossier " + sTypDossier + "/" + sRefEtt + "\n Appel à moElementBalisesXML.CreerElementXML");
                     return false;
                 }
 
                 // Construire le Corps du XML Balise <Contenu>
                 if (!CreateBaliseContenus(XmlDoc, Contenu, sRefEtt, sRefStagiaire, codeSOR, sMessageErr, sTypDossier))
                 {
-                    _logService.WriteLog("Erreur sur Creer_XML pour le fichier " + msFichierGenere + "\n Appel à CreateBaliseContenus");
+                    _logService.WriteLog("Erreur sur Creer_XML pour le dossier " + sTypDossier + "/" + sRefEtt + "\n Appel à CreateBaliseContenus");
                     return false;
                 }
 
@@ -394,13 +330,12 @@ namespace EDIImportSOR.Services
             }
             return true;
         }
+
         /// <summary>
         /// Permet de créer la balise Contenus
         /// </summary>
         /// <param name="XmlDoc"></param>
         /// <param name="ElemParent"></param>
-        /// <param name="oDt"></param>
-        /// <param name="iRang"></param>
         public bool CreateBaliseContenus(XmlDocument XmlDoc, XmlElement ElemParent, string sRefEtt, string sRefStagiaire, string? codeSOR, string sMessageErr, string sTypDossier)
         {
             string refATP = "";
