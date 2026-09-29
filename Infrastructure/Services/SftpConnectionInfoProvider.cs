@@ -17,7 +17,7 @@ public sealed class SftpConnectionInfoProvider
         _configuration = configuration;
     }
 
-    public ConnectionInfo CreateConnectionInfo()
+    public Renci.SshNet.ConnectionInfo CreateConnectionInfo()
     {
         return new PasswordConnectionInfo(
             _configuration.GetValue<string>("SftpAccess:FtpIP"),
