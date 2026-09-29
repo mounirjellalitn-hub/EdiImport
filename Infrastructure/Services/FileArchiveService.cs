@@ -44,13 +44,7 @@ public sealed class FileArchiveService : IFileArchiveService
 
             if (archiveMode)
             {
-                var dateDirectory = DateTime.Today.ToString("yyyyMMdd");
-                finalPath = Path.Combine(initialPath, dateDirectory);
-
-                if (!Directory.Exists(finalPath))
-                {
-                    Directory.CreateDirectory(finalPath);
-                }
+                return EnsureArchiveDirectory(initialPath, out finalPath);
             }
 
             return true;

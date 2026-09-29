@@ -15,7 +15,10 @@ public interface IXmlStreamValidator
     /// Reads through <paramref name="xmlReader"/>, validating against
     /// <paramref name="schemaPath"/> when provided, invoking
     /// <paramref name="onElement"/> for every element node encountered.
+    /// <paramref name="onElement"/> returns <c>false</c> to stop reading
+    /// immediately (e.g. once the caller already knows the document is
+    /// invalid and does not need to inspect the rest of the stream).
     /// Returns false if the underlying reader reports validation errors.
     /// </summary>
-    bool Validate(TextReader xmlReader, string? schemaPath, Action<XmlReader>? onElement = null);
+    bool Validate(TextReader xmlReader, string? schemaPath, Func<XmlReader, bool>? onElement = null);
 }

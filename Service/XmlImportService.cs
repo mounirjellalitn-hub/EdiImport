@@ -166,11 +166,6 @@ namespace EDIImportSOR.Services
                 {
                     _xmlStreamValidator.Validate(reader, schemaPath, xmlReader =>
                     {
-                        if (fichierVide)
-                        {
-                            return;
-                        }
-
                         if (!baliseTransmissionExistante)
                         {
                             if (xmlReader.Name == Constants.Transmission)
@@ -181,7 +176,7 @@ namespace EDIImportSOR.Services
                             {
                                 _logService.WriteLog("KO fichier vide");
                                 fichierVide = true;
-                                return;
+                                return false;
                             }
                         }
 
@@ -191,6 +186,8 @@ namespace EDIImportSOR.Services
                             balisesInconnuesExistantes = true;
                             balisesInconnues.Add(xmlReader.Name);
                         }
+
+                        return true;
                     });
                 }
 

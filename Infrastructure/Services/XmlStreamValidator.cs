@@ -6,7 +6,7 @@ namespace EDIImportSOR.Infrastructure.Services;
 
 public sealed class XmlStreamValidator : IXmlStreamValidator
 {
-    public bool Validate(TextReader xmlReader, string? schemaPath, Action<XmlReader>? onElement = null)
+    public bool Validate(TextReader xmlReader, string? schemaPath, Func<XmlReader, bool>? onElement = null)
     {
         var settings = new XmlReaderSettings
         {
@@ -27,7 +27,10 @@ public sealed class XmlStreamValidator : IXmlStreamValidator
         {
             if (reader.NodeType == XmlNodeType.Element)
             {
-                onElement?.Invoke(reader);
+                if (onElement != null && !onElement(reader))
+                {
+                    break;
+                }
             }
         }
 
