@@ -9,7 +9,7 @@ namespace EDIImportSOR.Core.Interfaces;
 /// </summary>
 public interface IXmlExportDocumentFactory
 {
-    bool CreerXML(XmlDocument document, string titre, ref string generatedFilePath, ref XmlElement contenus);
+    bool CreerXML(XmlDocument document, string titre, ref string generatedFilePath, ref XmlElement? contenus);
 
     bool CreerElementXML(XmlDocument document, XmlElement parent, XmlElement element, bool isChild, string value);
 

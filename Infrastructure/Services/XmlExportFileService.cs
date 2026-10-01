@@ -24,9 +24,9 @@ public sealed class XmlExportFileService : IXmlExportFileService
 
     public bool CreateXmlReturnFTP(
         XmlDocument document,
-        ref XmlElement contenus,
+        ref XmlElement? contenus,
         string fileName,
-        ref string generatedFilePath,
+        ref string? generatedFilePath,
         ref string completeFilePath)
     {
         try

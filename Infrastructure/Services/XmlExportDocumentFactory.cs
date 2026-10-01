@@ -20,7 +20,7 @@ public sealed class XmlExportDocumentFactory : IXmlExportDocumentFactory
         _xmlDocumentBuilder = xmlDocumentBuilder;
     }
 
-    public bool CreerXML(XmlDocument document, string titre, ref string generatedFilePath, ref XmlElement contenus)
+    public bool CreerXML(XmlDocument document, string titre, ref string generatedFilePath, ref XmlElement? contenus)
     {
         try
         {
