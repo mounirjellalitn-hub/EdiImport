@@ -8,7 +8,7 @@ namespace EDIImportSOR.Model;
 
 public class ActionFormationDto : ActionFormation
 {
-    public string Id { get; set; }
+    public string Id { get; set; } = "";
     [JsonIgnore] 
     public required DispositifEnum DispositifE { get; set; }
     public string? Dispositif { get { return DispositifE.ToString(); } }
@@ -29,7 +29,7 @@ public class ActionFormationDto : ActionFormation
     public bool ConsentementTraitementDonnees { get; set; } = false;
     public string? Code { get; set; }
     public required string Intitule { get; set; }
-    public string AvecSimplificationAdministrative { get; set; }
+    public string AvecSimplificationAdministrative { get; set; } = "";
 
     public bool VerifierChampsObligatoires(out string message)
     {
@@ -40,7 +40,7 @@ public class ActionFormationDto : ActionFormation
             if (string.IsNullOrEmpty(Intitule))
             {
                 champs_obligs_ok = false;
-                message += "\nL'intitulé du dossier est obligatoire.";
+                message += "\nL'intitulÃ© du dossier est obligatoire.";
             }
             if (Employeur != null && Employeur.Etablissement != null)
             {
@@ -49,24 +49,24 @@ public class ActionFormationDto : ActionFormation
                     if (string.IsNullOrEmpty(Employeur.Etablissement.Siret.Valeur)|| string.IsNullOrEmpty(Employeur.Etablissement.Siret.Nic))
                     {
                         champs_obligs_ok = false;
-                        message += "\nLe siret de l'établissement est obligatoire.";
+                        message += "\nLe siret de l'Ã©tablissement est obligatoire.";
                     }
                     else if(Employeur.Etablissement.EstInactif)
                     {
                         champs_obligs_ok = false;
-                        message += "\nLe siret de l'établissement est inactif.";
+                        message += "\nLe siret de l'Ã©tablissement est inactif.";
                     }
                 }
                 else
                 {
                     champs_obligs_ok = false;
-                    message += "\nLe siret de l'établissement est obligatoire.";
+                    message += "\nLe siret de l'Ã©tablissement est obligatoire.";
                 }                
             }
             else
             {
                 champs_obligs_ok = false;
-                message += "\nL'établissement est obligatoire.";
+                message += "\nL'Ã©tablissement est obligatoire.";
             }
             if (string.IsNullOrEmpty(TypePublic))
             {
@@ -88,12 +88,12 @@ public class ActionFormationDto : ActionFormation
                         if(module.DateDebut == null || module.DateFin == null)
                         {
                             champs_obligs_ok = false;
-                            message += "\nLes dates de début et de fin de la formation sont obligatoires.";
+                            message += "\nLes dates de dÃ©but et de fin de la formation sont obligatoires.";
                         }
                         if (module.Duree == null || module.Duree.Value <= 0)
                         {
                             champs_obligs_ok = false;
-                            message += "\nLa durée de la formation est obligatoire.";
+                            message += "\nLa durÃ©e de la formation est obligatoire.";
                         }
                         if (module.TypeFormation == null)
                         {
@@ -103,23 +103,13 @@ public class ActionFormationDto : ActionFormation
                         if (module.ModalitePedagogique == null)
                         {
                             champs_obligs_ok = false;
-                            message += "\nLa modalité pédagogique est obligatoire.";
+                            message += "\nLa modalitÃ© pÃ©dagogique est obligatoire.";
                         }
                         else if (module.ModalitePedagogiqueE == Af.Enums.ModalitePedagogiqueEnum.Mixte && (!module.DureeFoad.HasValue || module.DureeFoad.Value == 0))
                         {
                             champs_obligs_ok = false;
-                            message += "\nLa durée FOAD est obligatoire si la modalité pédagogique est mixte.";
-                        }
-                        if (!module.AvecSubrogation.HasValue)
-                        {
-                            champs_obligs_ok = false;
-                            message += "\nLe champ IndFactureDirecte est obligatoire.";
-                        }
-                        else if(module.AvecSubrogation.Value && module.RegimeTVA == null)
-                        {
-                            champs_obligs_ok = false;
-                            message += "\n Le régime TVA est obligatoire si c'est une facture directe.";
-                        }
+                            message += "\nLa durÃ©e FOAD est obligatoire si la modalitÃ© pÃ©dagogique est mixte.";
+                        }                        
                         if (module.Etablissement == null)
                         {
                             champs_obligs_ok = false;
@@ -144,7 +134,7 @@ public class ActionFormationDto : ActionFormation
                         if(module.Certifiant.HasValue && module.Certifiant.Value && module.Rncp == null)
                         {
                             champs_obligs_ok = false;
-                            message += "\nLe code RNCP est obligatoire quand le champ Certifiant est à vrai.";
+                            message += "\nLe code RNCP est obligatoire quand le champ Certifiant est Ã  vrai.";
                         }
                     }
                 }                                                                             
@@ -157,12 +147,12 @@ public class ActionFormationDto : ActionFormation
             if (Formation == null || string.IsNullOrEmpty(Formation.ReferenceFormationInterneEntreprise))
             {
                 champs_obligs_ok = false;
-                message += "\nLa référence interne est obligatoire.";
+                message += "\nLa rÃ©fÃ©rence interne est obligatoire.";
             }
             if (Salaries == null || !Salaries.Any())
             {
                 champs_obligs_ok = false;
-                message += "\nAu moins un salarié est requis.";
+                message += "\nAu moins un salariÃ© est requis.";
             }
             else if (Salaries.Count() > 30)
             {
@@ -176,12 +166,12 @@ public class ActionFormationDto : ActionFormation
                     if (string.IsNullOrEmpty(salarie.Nom) || string.IsNullOrEmpty(salarie.Prenom))
                     {
                         champs_obligs_ok = false;
-                        message += "\nLe nom et le prénom du salarié sont obligatoires.";
+                        message += "\nLe nom et le prÃ©nom du salariÃ© sont obligatoires.";
                     }
                     if (!salarie.DateNaissance.HasValue)
                     {
                         champs_obligs_ok = false;
-                        message += "\nLa date de naissance du salarié est obligatoire.";
+                        message += "\nLa date de naissance du salariÃ© est obligatoire.";
                     }
                     if (string.IsNullOrEmpty(salarie.NatureContrat))
                     {
@@ -191,17 +181,17 @@ public class ActionFormationDto : ActionFormation
                     if (string.IsNullOrEmpty(salarie.Nir))
                     {
                         champs_obligs_ok = false;
-                        message += "\nLe numéro de sécurité sociale du salarié est obligatoire.";
+                        message += "\nLe numÃ©ro de sÃ©curitÃ© sociale du salariÃ© est obligatoire.";
                     }
                     //else if (salarie.Nir.Length < 13)
                     //{
                     //    champs_obligs_ok = false;
-                    //    message += "\nLe numéro de sécurité sociale du salarié doit avoir au moins 13 caractères.";
+                    //    message += "\nLe numÃ©ro de sÃ©curitÃ© sociale du salariÃ© doit avoir au moins 13 caractÃ¨res.";
                     //}
                     if (string.IsNullOrEmpty(salarie.Csp))
                     {
                         champs_obligs_ok = false;
-                        message += "\nLa catégorie socio-professionnelle du salarié est obligatoire.";
+                        message += "\nLa catÃ©gorie socio-professionnelle du salariÃ© est obligatoire.";
                     }
                     if (!string.IsNullOrEmpty(salarie.Anomalie))
                     {
@@ -216,7 +206,7 @@ public class ActionFormationDto : ActionFormation
                 && Salaries != null && Salaries.Any() && Salaries.Select(x => x.TotalRemu).Sum() == 0)
             {
                 champs_obligs_ok = false;
-                message += "\nAucun coût demandé sur le dossier.";
+                message += "\nAucun coÃ»t demandÃ© sur le dossier.";
             }            
         }
         catch (Exception ex)
