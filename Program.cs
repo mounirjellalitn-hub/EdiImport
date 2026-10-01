@@ -7,8 +7,6 @@ using EDIImportSOR.Infrastructure.Services;
 using EDIImportSOR.Model.Contexts.EdiImport;
 using EDIImportSOR.Model.Contexts.Referentiel;
 using EDIImportSOR.Model.Contexts.SorAkto;
-using EDIImportSOR.Service;
-using EDIImportSOR.Services;
 using Hangfire;
 using Hangfire.SqlServer;
 using Microsoft.EntityFrameworkCore;
@@ -34,14 +32,17 @@ builder.Services.AddSingleton<IXmlPathsProvider, XmlPathsProvider>();
 builder.Services.AddSingleton<IXmlDocumentBuilder, XmlDocumentBuilder>();
 builder.Services.AddSingleton<IXmlStreamValidator, XmlStreamValidator>();
 
-builder.Services.AddSingleton<IUtilsService, UtilsService>();
-builder.Services.AddSingleton<IXmlImportService, XmlImportService>();
-builder.Services.AddSingleton<IXmlExportService, XmlExportService>();
+builder.Services.AddSingleton<IBusinessCalendarService, BusinessCalendarService>();
+builder.Services.AddSingleton<IXmlImportDocumentFactory, XmlImportDocumentFactory>();
+builder.Services.AddSingleton<IXmlImportValidationService, XmlImportValidationService>();
+builder.Services.AddSingleton<IXmlImportFileArchivingService, XmlImportFileArchivingService>();
+builder.Services.AddSingleton<IXmlExportDocumentFactory, XmlExportDocumentFactory>();
+builder.Services.AddSingleton<IXmlExportFileService, XmlExportFileService>();
 builder.Services.AddSingleton<ISftpSessionFactory, SftpSessionFactory>();
-builder.Services.AddTransient<IEDIImportEnvoiDossiersService, EDIImportEnvoiDossiersService>();
-builder.Services.AddTransient<IEDIImportRecupUidService, EDIImportRecupUidService>();
-builder.Services.AddTransient<IEDIExportSignatureService, EDIExportSignatureService>();
-builder.Services.AddTransient<IEDIImportService, EDIImportService>();
+builder.Services.AddTransient<IEdiEnvoiDossiersOrchestrator, EdiEnvoiDossiersOrchestrator>();
+builder.Services.AddTransient<IEdiRecupUidService, EdiRecupUidService>();
+builder.Services.AddTransient<IEdiExportOrchestrator, EdiExportOrchestrator>();
+builder.Services.AddTransient<IEdiImportService, EdiImportService>();
 
 var environment = Environment.GetEnvironmentVariable("NETCORE_ENVIRONMENT") ?? "Development";
 builder.Configuration
@@ -89,9 +90,9 @@ var hourImport = builder.Configuration.GetValue<int>("Schedule:HourImport");
 var minuteImport = builder.Configuration.GetValue<int>("Schedule:MinuteImport");
 var hourExport = builder.Configuration.GetValue<int>("Schedule:HourExport");
 var minuteExport = builder.Configuration.GetValue<int>("Schedule:MinuteExport");
-RecurringJob.AddOrUpdate<IEDIImportService>("EDI Import Dossiers", job => job.RunFirstThenScheduleSecond(), Cron.Daily(hourImport, minuteImport), options);
-RecurringJob.AddOrUpdate<IEDIImportRecupUidService>("EDI Retour Log manuel", job => job.RecuperationResultatsEnvoiDR(true), Cron.Never(), options);
-RecurringJob.AddOrUpdate<IEDIExportSignatureService>("EDI Export Signature", job => job.ExportEDIFichiers(), Cron.Daily(hourExport, minuteExport), options);
+RecurringJob.AddOrUpdate<IEdiImportService>("EDI Import Dossiers", job => job.RunFirstThenScheduleSecond(), Cron.Daily(hourImport, minuteImport), options);
+RecurringJob.AddOrUpdate<IEdiRecupUidService>("EDI Retour Log manuel", job => job.RecuperationResultatsEnvoiDR(true), Cron.Never(), options);
+RecurringJob.AddOrUpdate<IEdiExportOrchestrator>("EDI Export Signature", job => job.ExportEDIFichiers(), Cron.Daily(hourExport, minuteExport), options);
 
 app.MapGet("/", () => "Service Hangfire démarré. Dashboard: /hangfire");
 var url = builder.Configuration.GetValue<string>("applicationUrl") ?? "http://localhost:5000";
