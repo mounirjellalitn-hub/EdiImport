@@ -1,4 +1,4 @@
-﻿
+
 using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Infrastructure.Consumers;
 using EDIImportSOR.Infrastructure.Persistence;
@@ -85,9 +85,9 @@ var options = new RecurringJobOptions
 {
     TimeZone = TimeZoneInfo.Local
 };
-var hourImport = builder.Configuration.GetValue<int>("Schedule:HourImport") ;
+var hourImport = builder.Configuration.GetValue<int>("Schedule:HourImport");
 var minuteImport = builder.Configuration.GetValue<int>("Schedule:MinuteImport");
-var hourExport = builder.Configuration.GetValue<int>("Schedule:HourExport") ;
+var hourExport = builder.Configuration.GetValue<int>("Schedule:HourExport");
 var minuteExport = builder.Configuration.GetValue<int>("Schedule:MinuteExport");
 RecurringJob.AddOrUpdate<IEDIImportService>("EDI Import Dossiers", job => job.RunFirstThenScheduleSecond(), Cron.Daily(hourImport, minuteImport), options);
 RecurringJob.AddOrUpdate<IEDIImportRecupUidService>("EDI Retour Log manuel", job => job.RecuperationResultatsEnvoiDR(true), Cron.Never(), options);
@@ -96,3 +96,4 @@ RecurringJob.AddOrUpdate<IEDIExportSignatureService>("EDI Export Signature", job
 app.MapGet("/", () => "Service Hangfire démarré. Dashboard: /hangfire");
 var url = builder.Configuration.GetValue<string>("applicationUrl") ?? "http://localhost:5000";
 await app.RunAsync(url);
+
