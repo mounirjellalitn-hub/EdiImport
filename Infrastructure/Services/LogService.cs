@@ -1,5 +1,5 @@
 using EDIImportSOR.Core.Interfaces;
-using EDIImportSOR.Utils;
+using EDIImportSOR.Core.Xml;
 using Microsoft.Extensions.Configuration;
 
 
@@ -19,7 +19,7 @@ namespace EDIImportSOR.Infrastructure.Services
 
         public void WriteLog(string message)
         {
-            WriteLog(message, Constants.DebNomFichierLog);
+            WriteLog(message, LoggingTags.DefaultLogFileNamePrefix);
         }
 
         public void WriteLog(string message, string fichier)
@@ -58,7 +58,7 @@ namespace EDIImportSOR.Infrastructure.Services
                     System.Diagnostics.EventLogEntryType.Error);
 
                 string message = $"{DateTime.Now:yyyy/MM/dd HH:mm:ss} - KO : {exception}";
-                var logFile = GetLogFile(Constants.DebNomFichierLog);
+                var logFile = GetLogFile(LoggingTags.DefaultLogFileNamePrefix);
 
                 if (logFile != null)
                 {
@@ -90,7 +90,7 @@ namespace EDIImportSOR.Infrastructure.Services
                 }
 
                 message = $"{DateTime.Now:yyyy/MM/dd HH:mm:ss} - {message}";
-                var logFile = GetLogFile(Constants.DebNomFichierLog);
+                var logFile = GetLogFile(LoggingTags.DefaultLogFileNamePrefix);
 
                 if (logFile != null)
                 {
