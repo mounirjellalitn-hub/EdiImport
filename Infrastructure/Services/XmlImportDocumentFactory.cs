@@ -30,7 +30,7 @@ public sealed class XmlImportDocumentFactory : IXmlImportDocumentFactory
 
     public bool CreateXmlReturn(
         XmlDocument document,
-        ref XmlElement contenus,
+        ref XmlElement? contenus,
         string fileName,
         ref string generatedFilePath,
         string cheminRelatif,
@@ -62,7 +62,7 @@ public sealed class XmlImportDocumentFactory : IXmlImportDocumentFactory
         }
     }
 
-    public bool CreerXML(XmlDocument document, string titre, ref string generatedFilePath, ref XmlElement contenus, string? extensionFichierRetour = null)
+    public bool CreerXML(XmlDocument document, string titre, ref string generatedFilePath, ref XmlElement? contenus, string? extensionFichierRetour = null)
     {
         try
         {

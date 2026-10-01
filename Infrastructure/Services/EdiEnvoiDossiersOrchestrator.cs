@@ -228,7 +228,7 @@ namespace EDIImportSOR.Infrastructure.Services
                         {
                             try
                             {
-                                Directory.Delete(sCheminFichiersZip, true);
+                                Directory.Delete(sCheminFichiersZip!, true);
                             }
                             catch (Exception e)
                             {
@@ -320,7 +320,7 @@ namespace EDIImportSOR.Infrastructure.Services
                         if (bExistZip)
                         {
                             // Initialisation du répertoire local de travail
-                            string zipPathTmp = sCheminFichiersZip;
+                            string zipPathTmp = sCheminFichiersZip!;
                             if (!Directory.Exists(zipPathTmp))
                                 Directory.CreateDirectory(zipPathTmp);
 
@@ -458,7 +458,7 @@ namespace EDIImportSOR.Infrastructure.Services
                         _logService.WriteLog(sVal);
 
                         // Crée la balise erreur
-                        if (!_xmlDocumentFactory.CreerElementXML(XdocOutput, Contenu, ErreurImport, false, sVal))
+                        if (!_xmlDocumentFactory.CreerElementXML(XdocOutput, Contenu!, ErreurImport, false, sVal))
                         {
                             _logService.WriteLog("Erreur à l'ajout dans le fichier XML");
                         }
@@ -472,7 +472,7 @@ namespace EDIImportSOR.Infrastructure.Services
                     }
                     else
                     {
-                        if (!_xmlDocumentFactory.CreerElementXML(XdocOutput, Contenu, ErreurImport, false, sVal))
+                        if (!_xmlDocumentFactory.CreerElementXML(XdocOutput, Contenu!, ErreurImport, false, sVal))
                         {
                             _logService.WriteLog("Erreur à l'ajout dans le fichier XML");
                         }
@@ -482,19 +482,19 @@ namespace EDIImportSOR.Infrastructure.Services
                 XdocInput.Load(LireXml);
                 Xnode = XdocInput.DocumentElement;
 
-                nodeSirenEmetteur = Xnode.SelectSingleNode("//" + EnvelopeXmlTag.Emetteur.ToTagName());
+                nodeSirenEmetteur = Xnode!.SelectSingleNode("//" + EnvelopeXmlTag.Emetteur.ToTagName());
                 XNodeObjets = Xnode.SelectNodes("//" + FileTypeTag.Objet.ToTagName());               
                
                 if (nomEtape == NomEtapeEnum.ImportDossier)
                 {
                     sirenEmetteur = nodeSirenEmetteur != null ? nodeSirenEmetteur.InnerText : "";
                     if (Xnode != null && Xnode.SelectNodes("//.//Adherent") != null
-                        && Xnode.SelectNodes("//.//Adherent").Count > 0 /*&& (Xnode.SelectNodes("//.//Adherent//Adresse") == null
+                        && Xnode.SelectNodes("//.//Adherent")!.Count > 0 /*&& (Xnode.SelectNodes("//.//Adherent//Adresse") == null
                                                              || Xnode.SelectNodes("//.//Adherent//Adresse").Count == 0)*/
                                                              && Xnode.SelectNodes("//.//Adherent//SiretEtt") != null)
 
                     {
-                        siretAdhDto = GetSiretEtablissementDto(Xnode.SelectNodes("//.//Adherent//SiretEtt").Cast<XmlNode>().Select(node => node.InnerText).Distinct().ToList(), NatureEtablissementEnum.Adherent);
+                        siretAdhDto = GetSiretEtablissementDto(Xnode.SelectNodes("//.//Adherent//SiretEtt")!.Cast<XmlNode>().Select(node => node.InnerText).Distinct().ToList(), NatureEtablissementEnum.Adherent);
                         if (siretAdhDto != null && siretAdhDto.AdressesNouveauxSirets!=null && siretAdhDto.AdressesNouveauxSirets.Any(x => x.Value == null))
                         {
                             siretEtabPpal = (from adh in _contextSorAkto.AdhEtablissements
@@ -503,11 +503,11 @@ namespace EDIImportSOR.Infrastructure.Services
                                              select ent.Siren + adh.Nic).FirstOrDefault() ?? "";
                         }
                     }
-                    if (Xnode != null && Xnode.SelectNodes("//.//Prestataire") != null && Xnode.SelectNodes("//.//Prestataire").Count > 0
+                    if (Xnode != null && Xnode.SelectNodes("//.//Prestataire") != null && Xnode.SelectNodes("//.//Prestataire")!.Count > 0
                                                              && Xnode.SelectNodes("//.//Prestataire//SiretPrestataire") != null)
 
                     {
-                        siretOfDto = GetSiretEtablissementDto(Xnode.SelectNodes("//.//Prestataire//SiretPrestataire").Cast<XmlNode>().Select(node => node.InnerText).Distinct().ToList(), NatureEtablissementEnum.OF);
+                        siretOfDto = GetSiretEtablissementDto(Xnode.SelectNodes("//.//Prestataire//SiretPrestataire")!.Cast<XmlNode>().Select(node => node.InnerText).Distinct().ToList(), NatureEtablissementEnum.OF);
                       
                         var siretInactifsKnown = _contextImportEDI.TranscodageOfInactifs
                         .Select(x => x.OfInactif)
@@ -516,7 +516,7 @@ namespace EDIImportSOR.Infrastructure.Services
                         if (siretOfDto.InactifEtablissements.Any(x => !x.StartsWith("509432902") && !siretInactifsKnown.Contains(x)))
                         {
                             bContinuerTraitement = false;
-                            string filePath = _config.GetValue<string>("CheminReseau:CheminFichiersOfInactif");
+                            string filePath = _config.GetValue<string>("CheminReseau:CheminFichiersOfInactif")!;
                             System.IO.File.WriteAllLines(filePath + "\\" + sFileName.Replace("xml", "txt"), siretOfDto.InactifEtablissements);
                         }                       
                     }
@@ -609,7 +609,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                 //Ecrire le schéma Xml
                                 if (null != XdocOutput)
                                 {
-                                    XmlNode nodeEmetteur = XdocOutput.SelectSingleNode("//" + EnvelopeXmlTag.Emetteur.ToTagName());
+                                    XmlNode? nodeEmetteur = XdocOutput.SelectSingleNode("//" + EnvelopeXmlTag.Emetteur.ToTagName());
 
                                     if (null != nodeEmetteur)
                                         nodeEmetteur.InnerText = sirenEmetteur;
@@ -671,8 +671,8 @@ namespace EDIImportSOR.Infrastructure.Services
                 string? uid = null;
 
                 XmlNode? XNodeReferenceEtt = nodePec.SelectSingleNode(DossierXmlTag.ReferenceEtt.ToTagName());               
-                if (_contextImportEDI.EdiDossiers.Any(x => x.RefDossierEtt == XNodeReferenceEtt.InnerText
-                                                    && x.TypeDossier == typeDossier && x.NomFichier.Contains(sFileName)                                                    
+                if (_contextImportEDI.EdiDossiers.Any(x => x.RefDossierEtt == XNodeReferenceEtt!.InnerText
+                                                    && x.TypeDossier == typeDossier && x.NomFichier!.Contains(sFileName)                                                    
                                                     && !string.IsNullOrEmpty(x.UidCode)))
                 {
                     return true;
@@ -708,8 +708,8 @@ namespace EDIImportSOR.Infrastructure.Services
                 #endregion MetierAF
 
                 #region Adresse Lieu de formation
-                XmlNode XNodeAdresseLF = (null != nodePec) ? nodePec.SelectSingleNode(PrestataireXmlTag.AdresseLieuFormation.ToTagName()) : null;
-                XmlNode XNodeCplAdr1LF = (null != XNodeAdresseLF) ? XNodeAdresseLF.SelectSingleNode(AdresseXmlTag.CplAdr1.ToTagName()) : null,
+                XmlNode? XNodeAdresseLF = (null != nodePec) ? nodePec.SelectSingleNode(PrestataireXmlTag.AdresseLieuFormation.ToTagName()) : null;
+                XmlNode? XNodeCplAdr1LF = (null != XNodeAdresseLF) ? XNodeAdresseLF.SelectSingleNode(AdresseXmlTag.CplAdr1.ToTagName()) : null,
                     XNodeCplAdr2LF = (null != XNodeAdresseLF) ? XNodeAdresseLF.SelectSingleNode(AdresseXmlTag.CplAdr2.ToTagName()) : null,
                     XNodeNumVoieLF = (null != XNodeAdresseLF) ? XNodeAdresseLF.SelectSingleNode(AdresseXmlTag.NumVoie.ToTagName()) : null,
                     XNodeBisTerLF = (null != XNodeAdresseLF) ? XNodeAdresseLF.SelectSingleNode(AdresseXmlTag.BisTer.ToTagName()) : null,
@@ -724,7 +724,7 @@ namespace EDIImportSOR.Infrastructure.Services
                 #endregion Adresse (Prestataire)
 
                 #region Adhérent
-                XmlNode? XNodeAdherent = nodePec.SelectSingleNode(DossierXmlTag.Adherent.ToTagName());
+                XmlNode? XNodeAdherent = nodePec!.SelectSingleNode(DossierXmlTag.Adherent.ToTagName());
                 if (XNodeAdherent == null)
                     _logService.WriteLog("KO : La balise Adhérent est absente dans le fichier " + sFileName);
                 XmlNode? XNodeSiretA = (null != XNodeAdherent) ? XNodeAdherent.SelectSingleNode(AdherentXmlTag.SiretA.ToTagName()) : null;
@@ -770,18 +770,18 @@ namespace EDIImportSOR.Infrastructure.Services
                 #endregion Adresse (ETT)
 
                 #region Prestataire
-                XmlNode XNodePrestataire = nodePec.SelectSingleNode(DossierXmlTag.Prestataire.ToTagName());
-                XmlNode XNodeSiretP = (null != XNodePrestataire) ? XNodePrestataire.SelectSingleNode(PrestataireXmlTag.SiretP.ToTagName()) : null;
-                XmlNode XNodeLibLong = (null != XNodePrestataire) ? XNodePrestataire.SelectSingleNode(PrestataireXmlTag.LibLong.ToTagName()) : null;
-                XmlNode XNodeNomCommercial = (null != XNodePrestataire) ? XNodePrestataire.SelectSingleNode(PrestataireXmlTag.NomCommercial.ToTagName()) : null;
-                XmlNode XNodeNumeroActivite = (null != XNodePrestataire) ? XNodePrestataire.SelectSingleNode(PrestataireXmlTag.NumeroActivite.ToTagName()) : null;
-                XmlNode XNodeCommentaireP = (null != XNodePrestataire) ? XNodePrestataire.SelectSingleNode(PrestataireXmlTag.CommentaireP.ToTagName()) : null;
+                XmlNode? XNodePrestataire = nodePec.SelectSingleNode(DossierXmlTag.Prestataire.ToTagName());
+                XmlNode? XNodeSiretP = (null != XNodePrestataire) ? XNodePrestataire.SelectSingleNode(PrestataireXmlTag.SiretP.ToTagName()) : null;
+                XmlNode? XNodeLibLong = (null != XNodePrestataire) ? XNodePrestataire.SelectSingleNode(PrestataireXmlTag.LibLong.ToTagName()) : null;
+                XmlNode? XNodeNomCommercial = (null != XNodePrestataire) ? XNodePrestataire.SelectSingleNode(PrestataireXmlTag.NomCommercial.ToTagName()) : null;
+                XmlNode? XNodeNumeroActivite = (null != XNodePrestataire) ? XNodePrestataire.SelectSingleNode(PrestataireXmlTag.NumeroActivite.ToTagName()) : null;
+                XmlNode? XNodeCommentaireP = (null != XNodePrestataire) ? XNodePrestataire.SelectSingleNode(PrestataireXmlTag.CommentaireP.ToTagName()) : null;
 
                 #endregion Prestataire
 
                 #region Adresse (Prestataire)
-                XmlNode XNodeAdresseP = (null != XNodePrestataire) ? XNodePrestataire.SelectSingleNode(PrestataireXmlTag.AdresseP.ToTagName()) : null;
-                XmlNode XNodeCplAdr1P = (null != XNodeAdresseP) ? XNodeAdresseP.SelectSingleNode(AdresseXmlTag.CplAdr1.ToTagName()) : null,
+                XmlNode? XNodeAdresseP = (null != XNodePrestataire) ? XNodePrestataire.SelectSingleNode(PrestataireXmlTag.AdresseP.ToTagName()) : null;
+                XmlNode? XNodeCplAdr1P = (null != XNodeAdresseP) ? XNodeAdresseP.SelectSingleNode(AdresseXmlTag.CplAdr1.ToTagName()) : null,
                     XNodeCplAdr2P = (null != XNodeAdresseP) ? XNodeAdresseP.SelectSingleNode(AdresseXmlTag.CplAdr2.ToTagName()) : null,
                     XNodeNumVoieP = (null != XNodeAdresseP) ? XNodeAdresseP.SelectSingleNode(AdresseXmlTag.NumVoie.ToTagName()) : null,
                     XNodeBisTerP = (null != XNodeAdresseP) ? XNodeAdresseP.SelectSingleNode(AdresseXmlTag.BisTer.ToTagName()) : null,
@@ -967,7 +967,7 @@ namespace EDIImportSOR.Infrastructure.Services
                 {
                     DispositifE = Model.Enums.DispositifEnum.AF,
                     SousDispositifE = typeDossier == FileTypeTag.DossierPlan.ToTagName() ? Model.Af.Enums.SousDispositifEnum.ActionStandard : Model.Af.Enums.SousDispositifEnum.AfFpe,
-                    Employeur = employeur,
+                    Employeur = employeur!,
                     TypeDemandeE = Model.Enums.TypeDemandeEnum.DossierFormation,
                     TypePublicE = typePublic,
                     NiveauPermissionE = Model.Enums.NiveauPermissionEnum.Ecriture,
@@ -1006,7 +1006,7 @@ namespace EDIImportSOR.Infrastructure.Services
                     Commune = XNodeVilleP != null ? XNodeVilleP.InnerText : null
                 };
                 // Charger uniquement les données nécessaires
-                var siretFromXml = XNodeSiretP.InnerText;
+                var siretFromXml = XNodeSiretP!.InnerText;
                 var siretFinal = _contextImportEDI.TranscodageOfInactifs
                     .Where(t => t.OfInactif == siretFromXml)
                     .Select(t => t.OfRemplacement)
@@ -1054,8 +1054,8 @@ namespace EDIImportSOR.Infrastructure.Services
                     AvecSubrogation = XNodeIndFacDir != null && XNodeIndFacDir.InnerText == "1",
                     Certifiant = XNodeCertifiant != null && XNodeCertifiant.InnerText == "1",                    
                     Duree = dureeFormation,
-                    FraisAnnexesSalarie = GetFraisByModule(fraisAnnexesTousSalaries),
-                    FraisPedagogiques = GetFraisByModule(fraisPedagogiquesTousSalaries),
+                    FraisAnnexesSalarie = GetFraisByModule(fraisAnnexesTousSalaries)!,
+                    FraisPedagogiques = GetFraisByModule(fraisPedagogiquesTousSalaries)!,
                     Intitule = (XNodeIntitForm != null) ? XNodeIntitForm.InnerText : "",
                     Etablissement = etablissementOF,
                     LieuFormation = adresseLF,
@@ -1079,33 +1079,33 @@ namespace EDIImportSOR.Infrastructure.Services
                 if (XNodeModalitePedagogique != null && XNodeModalitePedagogique.InnerText != ""
                     && tRANSCODAGE_MODALITEPEDAGOGIQUEs != null && tRANSCODAGE_MODALITEPEDAGOGIQUEs.Any(x => x.IdTt.ToString() == XNodeModalitePedagogique.InnerText))
                 {
-                    module.ModalitePedagogiqueE = (ModalitePedagogiqueEnum)tRANSCODAGE_MODALITEPEDAGOGIQUEs.Where(x => x.IdTt.ToString() == XNodeModalitePedagogique.InnerText).First().IdEnum;
+                    module.ModalitePedagogiqueE = (ModalitePedagogiqueEnum)tRANSCODAGE_MODALITEPEDAGOGIQUEs.Where(x => x.IdTt.ToString() == XNodeModalitePedagogique.InnerText).First().IdEnum!;
                 }
                 else
                 {
                     module.ModalitePedagogiqueE = ModalitePedagogiqueEnum.Presentielle;
                 }
                 if (XNodeQualificationVisee != null && XNodeQualificationVisee.InnerText != ""
-                    && tRANSCODAGE_TYPEFORMATIONS != null && transcodageTypeQualifications.Any(x => x.IdTt.ToString() == XNodeQualificationVisee.InnerText))
+                    && tRANSCODAGE_TYPEFORMATIONS != null && transcodageTypeQualifications!.Any(x => x.IdTt.ToString() == XNodeQualificationVisee.InnerText))
                 {
-                    module.TypeFormationE = (TypeFormationEnum)transcodageTypeQualifications.Where(x => x.IdTt.ToString() == XNodeQualificationVisee.InnerText).First().IdEnum;
+                    module.TypeFormationE = (TypeFormationEnum)transcodageTypeQualifications!.Where(x => x.IdTt.ToString() == XNodeQualificationVisee.InnerText).First().IdEnum!;
                 }
                 else
                     module.TypeQualificationE = TypeSanctionEnum.AttestationStage;
                 if (XNodeTypeFormation != null && XNodeTypeFormation.InnerText != ""
                     && tRANSCODAGE_TYPEFORMATIONS != null && tRANSCODAGE_TYPEFORMATIONS.Any(x => x.IdTt.ToString() == XNodeTypeFormation.InnerText))
                 {
-                    module.TypeFormationE = (TypeFormationEnum)tRANSCODAGE_TYPEFORMATIONS.Where(x => x.IdTt.ToString() == XNodeTypeFormation.InnerText).First().IdEnum;
+                    module.TypeFormationE = (TypeFormationEnum)tRANSCODAGE_TYPEFORMATIONS.Where(x => x.IdTt.ToString() == XNodeTypeFormation.InnerText).First().IdEnum!;
                 }
                 if (XNodeObjectifOf != null && XNodeObjectifOf.InnerText != ""
                     && tRANSCODAGE_OBJECTIFOFs != null && tRANSCODAGE_OBJECTIFOFs.Any(x => x.IdTt.ToString() == XNodeObjectifOf.InnerText))
                 {
-                    module.ObjectifPrestataireE = (ObjectifPrestataireEnum)tRANSCODAGE_OBJECTIFOFs.Where(x => x.IdTt.ToString() == XNodeObjectifOf.InnerText).First().IdEnum;
+                    module.ObjectifPrestataireE = (ObjectifPrestataireEnum)tRANSCODAGE_OBJECTIFOFs.Where(x => x.IdTt.ToString() == XNodeObjectifOf.InnerText).First().IdEnum!;
                 }
                 if (XNodeNiveauVise != null && XNodeNiveauVise.InnerText != ""
                     && tRANSCODAGE_NIVEAUCERTIFICATIONs != null && tRANSCODAGE_NIVEAUCERTIFICATIONs.Any(x => x.IdTt.ToString() == XNodeNiveauVise.InnerText))
                 {
-                    module.NiveauCertificationViseeE = (NiveauDiplomeEnum)tRANSCODAGE_NIVEAUCERTIFICATIONs.Where(x => x.IdTt.ToString() == XNodeNiveauVise.InnerText).First().IdEnum;
+                    module.NiveauCertificationViseeE = (NiveauDiplomeEnum)tRANSCODAGE_NIVEAUCERTIFICATIONs.Where(x => x.IdTt.ToString() == XNodeNiveauVise.InnerText).First().IdEnum!;
                 }
 
                 #region Formation
@@ -1117,7 +1117,7 @@ namespace EDIImportSOR.Infrastructure.Services
                 if (XNodeObjectifFormation != null && XNodeObjectifFormation.InnerText != ""
                    && tRANSCODAGE_OBJECTIFFORMATIONs != null && tRANSCODAGE_OBJECTIFFORMATIONs.Any(x => x.IdTt.ToString() == XNodeObjectifFormation.InnerText))
                 {
-                    formation.ObjectifFormationE = (ObjectifFormationEnum)tRANSCODAGE_OBJECTIFFORMATIONs.Where(x => x.IdTt.ToString() == XNodeObjectifFormation.InnerText).First().IdEnum;
+                    formation.ObjectifFormationE = (ObjectifFormationEnum)tRANSCODAGE_OBJECTIFFORMATIONs.Where(x => x.IdTt.ToString() == XNodeObjectifFormation.InnerText).First().IdEnum!;
                 }
                 #endregion
 
@@ -1519,21 +1519,21 @@ namespace EDIImportSOR.Infrastructure.Services
 
                 #region MetierPro
 
-                XmlNode XNodeReferenceAtp = nodeATP.SelectSingleNode(AtpXmlTag.ReferenceAtp.ToTagName()),
+                XmlNode? XNodeReferenceAtp = nodeATP.SelectSingleNode(AtpXmlTag.ReferenceAtp.ToTagName()),
                     XNodeCommentaireAtp = nodeATP.SelectSingleNode(AtpXmlTag.CommentairesAtp.ToTagName());
 
                 #endregion MetierPro
 
                 #region Atp contrat
 
-                XmlNode XNodeAtpContrat = nodeATP.SelectSingleNode(AtpXmlTag.AtpContrat.ToTagName());
+                XmlNode? XNodeAtpContrat = nodeATP.SelectSingleNode(AtpXmlTag.AtpContrat.ToTagName());
 
                 while (XNodeAtpContrat != null)
                 {
                     indErreurSaisieTypeCout = false;
                     #region Récupération des valeurs via Xpath                   
 
-                    XmlNode XNodeReferenceStagiaire = XNodeAtpContrat.SelectSingleNode(AtpXmlTag.ReferenceStagiaireAtp.ToTagName()),
+                    XmlNode? XNodeReferenceStagiaire = XNodeAtpContrat.SelectSingleNode(AtpXmlTag.ReferenceStagiaireAtp.ToTagName()),
                         XNodeReferenceContratAtp = XNodeAtpContrat.SelectSingleNode(AtpXmlTag.ReferenceContratAtp.ToTagName()),
                         XNodeReferenceEttAtp = XNodeAtpContrat.SelectSingleNode(AtpXmlTag.ReferenceEttAtp.ToTagName()),
                         XNodeReferenceFafttAtp = XNodeAtpContrat.SelectSingleNode(AtpXmlTag.ReferenceFafttAtp.ToTagName()),
@@ -1556,7 +1556,7 @@ namespace EDIImportSOR.Infrastructure.Services
                   .Include(x => x.EdiStagiaires)
                   .Where(x => (x.TypeDossier == FileTypeTag.DossierPro.ToTagName()|| x.TypeDossier == FileTypeTag.DossierCdpi.ToTagName()|| x.TypeDossier == FileTypeTag.DossierCipi.ToTagName())
                   && refDossier == x.CodeDossierSor
-                  && XNodeReferenceAtp.InnerText == x.RefDossierEtt && sftpChemin == x.NomFichier).FirstOrDefault();
+                  && XNodeReferenceAtp!.InnerText == x.RefDossierEtt && sftpChemin == x.NomFichier).FirstOrDefault();
 
                     if (dossierEdi != null) return false;
 
@@ -1608,7 +1608,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                 {
                                     #region Récupération des valeurs via Xpath                                
 
-                                    XmlNode XNodeDatDebDetAtp = XNodeDetailAtpPro.SelectSingleNode(AtpXmlTag.DateDebutDetAtp.ToTagName()),
+                                    XmlNode? XNodeDatDebDetAtp = XNodeDetailAtpPro.SelectSingleNode(AtpXmlTag.DateDebutDetAtp.ToTagName()),
                                             XNodeDatDebFinAtp = XNodeDetailAtpPro.SelectSingleNode(AtpXmlTag.DateFinDetAtp.ToTagName()),
                                             XNodeDureeFormExtDetAtp = XNodeDetailAtpPro.SelectSingleNode(AtpXmlTag.DureeFormExtDetAtp.ToTagName()),
                                             XNodeDureeFormEntDetAtp = XNodeDetailAtpPro.SelectSingleNode(AtpXmlTag.DureeFormEntDetAtp.ToTagName()),
@@ -1620,7 +1620,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                             XNodeDureeEvalIntDetAtp = XNodeDetailAtpPro.SelectSingleNode(AtpXmlTag.DureeEvalIntDetAtp.ToTagName()),
                                             XNodePrestataireDetAtp = XNodeDetailAtpPro.SelectSingleNode(AtpXmlTag.PrestataireAtp.ToTagName());
 
-                                    XmlNode XNodeSiretPrestataireDetAtp = (null != XNodePrestataireDetAtp) ? XNodePrestataireDetAtp.SelectSingleNode(AtpXmlTag.SiretPrestataireAtp.ToTagName()) != null
+                                    XmlNode? XNodeSiretPrestataireDetAtp = (null != XNodePrestataireDetAtp) ? XNodePrestataireDetAtp.SelectSingleNode(AtpXmlTag.SiretPrestataireAtp.ToTagName()) != null
                                         ? XNodePrestataireDetAtp.SelectSingleNode(PrestataireXmlTag.SiretP.ToTagName()) : XNodePrestataireDetAtp.SelectSingleNode(PrestataireXmlTag.Siret.ToTagName()) : null;
 
                                     #endregion Récupération des valeurs via Xpath
@@ -1914,7 +1914,7 @@ namespace EDIImportSOR.Infrastructure.Services
 
                 #region Autres balises
                 XmlNode? XNodeEmetteur = XdocInput.SelectSingleNode("//" + EnvelopeXmlTag.Emetteur.ToTagName());
-                sirenEmetteur = (XNodeEmetteur != null) ? XNodeEmetteur.InnerText : null;
+                sirenEmetteur = (XNodeEmetteur != null) ? XNodeEmetteur.InnerText : null!;
                 #endregion
 
                 #endregion Récupération des valeurs par transmition
@@ -2038,8 +2038,8 @@ namespace EDIImportSOR.Infrastructure.Services
                     //XmlNode? XNodesObentionCertification = XNodeStagiaire.SelectSingleNode(StagiaireXmlTag.ObentionCertification.ToTagName());
 
                     #region Adresse stagiaire
-                    XmlNode XNodeAdresseS = (null != XNodeStagiaire) ? XNodeStagiaire.SelectSingleNode(StagiaireXmlTag.AdresseS.ToTagName()) : null;
-                    XmlNode XNodeCplAdr1S = (null != XNodeAdresseS) ? XNodeAdresseS.SelectSingleNode(AdresseXmlTag.CplAdr1.ToTagName()) : null,
+                    XmlNode? XNodeAdresseS = (null != XNodeStagiaire) ? XNodeStagiaire.SelectSingleNode(StagiaireXmlTag.AdresseS.ToTagName()) : null;
+                    XmlNode? XNodeCplAdr1S = (null != XNodeAdresseS) ? XNodeAdresseS.SelectSingleNode(AdresseXmlTag.CplAdr1.ToTagName()) : null,
                         XNodeCplAdr2S = (null != XNodeAdresseS) ? XNodeAdresseS.SelectSingleNode(AdresseXmlTag.CplAdr2.ToTagName()) : null,
                         XNodeNumVoieS = (null != XNodeAdresseS) ? XNodeAdresseS.SelectSingleNode(AdresseXmlTag.NumVoie.ToTagName()) : null,
                         XNodeBisTerS = (null != XNodeAdresseS) ? XNodeAdresseS.SelectSingleNode(AdresseXmlTag.BisTer.ToTagName()) : null,
@@ -2103,12 +2103,12 @@ namespace EDIImportSOR.Infrastructure.Services
                     if (XNodesIdCps != null && XNodesIdCps.InnerText != ""
                    && tRANSCODAGE_CSPs != null && tRANSCODAGE_CSPs.Any(x => x.IdTt.ToString() == XNodesIdCps.InnerText))
                     {
-                        stagiaire.CspE = (CspEnum)tRANSCODAGE_CSPs.Where(x => x.IdTt.ToString() == XNodesIdCps.InnerText).First().IdEnum;
+                        stagiaire.CspE = (CspEnum)tRANSCODAGE_CSPs.Where(x => x.IdTt.ToString() == XNodesIdCps.InnerText).First().IdEnum!;
                     }
                     if (XNodesTypeContrat != null && XNodesTypeContrat.InnerText != ""
                    && tRANSCODAGE_NATURECONTRATs != null && tRANSCODAGE_NATURECONTRATs.Any(x => x.IdTt.ToString() == XNodesTypeContrat.InnerText))
                     {
-                        stagiaire.NatureContratE = (NatureContratEnum)tRANSCODAGE_NATURECONTRATs.Where(x => x.IdTt.ToString() == XNodesTypeContrat.InnerText).First().IdEnum;
+                        stagiaire.NatureContratE = (NatureContratEnum)tRANSCODAGE_NATURECONTRATs.Where(x => x.IdTt.ToString() == XNodesTypeContrat.InnerText).First().IdEnum!;
                     }
                     else
                     {
@@ -2117,7 +2117,7 @@ namespace EDIImportSOR.Infrastructure.Services
                     if (XNodesNiveauFormation != null && XNodesNiveauFormation.InnerText != ""
                    && tRANSCODAGE_NIVEAUCERTIFICATIONs != null && tRANSCODAGE_NIVEAUCERTIFICATIONs.Any(x => x.IdTt.ToString() == XNodesNiveauFormation.InnerText))
                     {
-                        stagiaire.NiveauFormationE = (NiveauDiplomeEnum)tRANSCODAGE_NIVEAUCERTIFICATIONs.Where(x => x.IdTt.ToString() == XNodesNiveauFormation.InnerText).First().IdEnum;
+                        stagiaire.NiveauFormationE = (NiveauDiplomeEnum)tRANSCODAGE_NIVEAUCERTIFICATIONs.Where(x => x.IdTt.ToString() == XNodesNiveauFormation.InnerText).First().IdEnum!;
                     }
 
                     if (XNodesTauxCharge != null)
@@ -2165,14 +2165,14 @@ namespace EDIImportSOR.Infrastructure.Services
                             if (!stagiaire.PctTauxCharge.HasValue || stagiaire.PctTauxCharge.Value == 0)
                             {
                                 stagiaire.PctTauxCharge = ((stagiaire.TotalRemu.HasValue ? stagiaire.TotalRemu.Value : 0) /
-                                    (stagiaire.TauxHoraireBrut.Value * stagiaire.CoefMajoration.Value * stagiaire.Duree.Value)) - 1;
+                                    (stagiaire.TauxHoraireBrut!.Value * stagiaire.CoefMajoration.Value * stagiaire.Duree!.Value)) - 1;
                             }
                             if (stagiaire.Duree > 0 && (!stagiaire.TauxHoraireBrut.HasValue || stagiaire.TauxHoraireBrut.Value == 0))
                             {
                                 stagiaire.TauxHoraireBrut = (stagiaire.TotalRemu.HasValue ? stagiaire.TotalRemu.Value : 0)
                                     / (stagiaire.Duree * stagiaire.CoefMajoration.Value * (1 + (stagiaire.PctTauxCharge.HasValue ? stagiaire.PctTauxCharge.Value : 0)));
                             }
-                            if (stagiaire.CoefMajoration.Value * stagiaire.Duree.Value * (1 + stagiaire.PctTauxCharge.Value) > 0)
+                            if (stagiaire.CoefMajoration.Value * stagiaire.Duree!.Value * (1 + stagiaire.PctTauxCharge.Value) > 0)
                             {
                                 stagiaire.TauxHoraireBrutCalcule = (stagiaire.TotalRemu.HasValue ? stagiaire.TotalRemu.Value : 0) / (stagiaire.CoefMajoration.Value
                                                         * stagiaire.Duree.Value * (1 + stagiaire.PctTauxCharge.Value));
@@ -2264,7 +2264,7 @@ namespace EDIImportSOR.Infrastructure.Services
                     #endregion Alimentation des classes
 
                     stagiaires.Add(stagiaire);
-                    XNodeStagiaire = XNodeStagiaire.NextSibling;
+                    XNodeStagiaire = XNodeStagiaire!.NextSibling;
                     if (XNodeStagiaire == null)
                         XNodeStagiaire = null;
                     else if (XNodeStagiaire.Name != typeDossierStagiaire)
@@ -2285,7 +2285,7 @@ namespace EDIImportSOR.Infrastructure.Services
             List<FraisDR> listFraisDR = new List<FraisDR>();
             
             int idSalarie;
-            string nom = "", prenom = "";
+            string? nom = "", prenom = "";
             decimal nbreRepas, nbrePtitDej, nbreNuits;
             listAtpDR = new List<AttestationDR>();
             try
@@ -2324,10 +2324,10 @@ namespace EDIImportSOR.Infrastructure.Services
                         nom = (null != XNodesNom) ? XNodesNom.InnerText : null;
                         prenom = (null != XNodesPrenom) ? XNodesPrenom.InnerText : null;
 
-                        idSalarie = dIS_DOSSIER.DisDossierStagiaires.Any(x => x.Nom.ToLower().Replace(" ", "") == nom.ToLower().Replace(" ", "")
-                                                                            && x.Prenom.ToLower().Replace(" ", "") == prenom.ToLower().Replace(" ", ""))
-                            ? Convert.ToInt32(dIS_DOSSIER.DisDossierStagiaires.First(x => x.Nom.ToLower().Replace(" ", "") == nom.ToLower().Replace(" ", "")
-                                                                                 && x.Prenom.ToLower().Replace(" ", "") == prenom.ToLower().Replace(" ", "")).IdIndividuAdhEtablissement) : 0;
+                        idSalarie = dIS_DOSSIER.DisDossierStagiaires.Any(x => x.Nom!.ToLower().Replace(" ", "") == nom!.ToLower().Replace(" ", "")
+                                                                            && x.Prenom!.ToLower().Replace(" ", "") == prenom!.ToLower().Replace(" ", ""))
+                            ? Convert.ToInt32(dIS_DOSSIER.DisDossierStagiaires.First(x => x.Nom!.ToLower().Replace(" ", "") == nom!.ToLower().Replace(" ", "")
+                                                                                 && x.Prenom!.ToLower().Replace(" ", "") == prenom!.ToLower().Replace(" ", "")).IdIndividuAdhEtablissement) : 0;
                         if (XNodesRefStagiaire != null && ediStagiaires.Any(x => x.RefStagiaireEtt == XNodesRefStagiaire.InnerText))
                         {
                             ediStagiaires.First(x => x.RefStagiaireEtt == XNodesRefStagiaire.InnerText).IdIndividuAdhEtablissement = idSalarie;
@@ -2712,10 +2712,10 @@ namespace EDIImportSOR.Infrastructure.Services
         // DTO pour clarifier les données extraites
         private record XmlData(
             string RefEtt,
-            XmlNodeList StagiaireNode,
-            XmlNode IndFacDir,
-            XmlNode RegimeTva,
-            XmlNode MtCpForm,
+            XmlNodeList? StagiaireNode,
+            XmlNode? IndFacDir,
+            XmlNode? RegimeTva,
+            XmlNode? MtCpForm,
             DateOnly? DateDebut,
             DateOnly? DateFin,
             decimal? Duree);

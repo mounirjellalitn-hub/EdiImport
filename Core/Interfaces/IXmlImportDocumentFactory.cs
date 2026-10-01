@@ -15,7 +15,7 @@ public interface IXmlImportDocumentFactory
     /// </summary>
     bool CreateXmlReturn(
         XmlDocument document,
-        ref XmlElement contenus,
+        ref XmlElement? contenus,
         string fileName,
         ref string generatedFilePath,
         string cheminRelatif,
@@ -26,7 +26,7 @@ public interface IXmlImportDocumentFactory
     /// Resets <paramref name="document"/> and builds the root
     /// "Transmission"/"Emetteur" envelope, computing the generated file path.
     /// </summary>
-    bool CreerXML(XmlDocument document, string titre, ref string generatedFilePath, ref XmlElement contenus, string? extensionFichierRetour = null);
+    bool CreerXML(XmlDocument document, string titre, ref string generatedFilePath, ref XmlElement? contenus, string? extensionFichierRetour = null);
 
     /// <summary>
     /// Appends <paramref name="element"/> as a child of
