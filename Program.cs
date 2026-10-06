@@ -11,18 +11,24 @@ using Hangfire;
 using Hangfire.SqlServer;
 using Microsoft.EntityFrameworkCore;
 using System;
+using EDIImportSOR.Infrastructure.Startup;
 
 var builder = WebApplication.CreateBuilder(args);
+
+var kvResult = builder.AddOrgKeyVault();
+
+if (builder.Environment.IsDevelopment())
+{
+    builder.Configuration
+        .AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true);
+}
 
 // Register services
 builder.Services.AddSingleton<ILogService, LogService>();
 builder.Services.AddHttpClient<IMessageApiClient, MessageApiClient>();
 builder.Services.AddScoped<IMessageApiCallLogger, EfMessageApiCallLogger>();
 
-// Infrastructure adapters used by the XML/SFTP application services below.
-// These are stateless wrappers around configuration and the Renci.SshNet /
-// System.Xml APIs, so they are safe to register as singletons alongside the
-// legacy services that consume them.
+
 builder.Services.AddSingleton<SftpConnectionInfoProvider>();
 builder.Services.AddSingleton<ISftpTransferService, SftpTransferService>();
 builder.Services.AddSingleton<ISftpFileOperations, SftpFileOperations>();
@@ -97,4 +103,3 @@ RecurringJob.AddOrUpdate<IEdiExportOrchestrator>("EDI Export Signature", job => 
 app.MapGet("/", () => "Service Hangfire démarré. Dashboard: /hangfire");
 var url = builder.Configuration.GetValue<string>("applicationUrl") ?? "http://localhost:5000";
 await app.RunAsync(url);
-
