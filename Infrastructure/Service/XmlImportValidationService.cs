@@ -1,7 +1,8 @@
 using System.Xml;
 using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Core.Xml;
-using Microsoft.Extensions.Configuration;
+using EDIImportSOR.Infrastructure.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace EDIImportSOR.Infrastructure.Services;
 
@@ -14,25 +15,25 @@ public sealed class XmlImportValidationService : IXmlImportValidationService
     private readonly ILogService _logService;
     private readonly IXmlStreamValidator _xmlStreamValidator;
     private readonly ITextEncodingService _textEncodingService;
-    private readonly IXmlPathsProvider _xmlPathsProvider;
+    private readonly XmlPathsOptions _paths;
 
     public XmlImportValidationService(
         ILogService logService,
         IXmlStreamValidator xmlStreamValidator,
         ITextEncodingService textEncodingService,
-        IXmlPathsProvider xmlPathsProvider)
+        IOptions<XmlPathsOptions> pathsOptions)
     {
         _logService = logService;
         _xmlStreamValidator = xmlStreamValidator;
         _textEncodingService = textEncodingService;
-        _xmlPathsProvider = xmlPathsProvider;
+        _paths = pathsOptions.Value;
     }
 
     public bool ValidateXml(string xmlFilePath, string type)
     {
         try
         {
-            var schemaPath = type == "Retour" ? _xmlPathsProvider.CheminXSDEntrant : null;
+            var schemaPath = type == "Retour" ? _paths.CheminXSDEntrant : null;
             using var reader = _textEncodingService.ConvertToUtf8(xmlFilePath);
             _xmlStreamValidator.Validate(reader, schemaPath);
             _logService.WriteLog($"Fichier xml {xmlFilePath} validé");
@@ -49,7 +50,7 @@ public sealed class XmlImportValidationService : IXmlImportValidationService
     {
         try
         {
-            var schemaPath = type == "Retour" ? _xmlPathsProvider.CheminXSDEntrant : null;
+            var schemaPath = type == "Retour" ? _paths.CheminXSDEntrant : null;
             var unknownTagsFound = false;
             var transmissionTagSeen = false;
             var unknownTags = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

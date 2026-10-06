@@ -1,6 +1,8 @@
 using System.Xml;
 using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Core.Xml;
+using EDIImportSOR.Infrastructure.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace EDIImportSOR.Infrastructure.Services;
 
@@ -11,19 +13,19 @@ namespace EDIImportSOR.Infrastructure.Services;
 public sealed class XmlImportDocumentFactory : IXmlImportDocumentFactory
 {
     private readonly ILogService _logService;
-    private readonly IXmlPathsProvider _xmlPathsProvider;
+    private readonly XmlPathsOptions _paths;
     private readonly IFileArchiveService _fileArchiveService;
     private readonly IXmlDocumentBuilder _xmlDocumentBuilder;
     private string _generatedFilesDirectory = string.Empty;
 
     public XmlImportDocumentFactory(
         ILogService logService,
-        IXmlPathsProvider xmlPathsProvider,
+        IOptions<XmlPathsOptions> pathsOptions,
         IFileArchiveService fileArchiveService,
         IXmlDocumentBuilder xmlDocumentBuilder)
     {
         _logService = logService;
-        _xmlPathsProvider = xmlPathsProvider;
+        _paths = pathsOptions.Value;
         _fileArchiveService = fileArchiveService;
         _xmlDocumentBuilder = xmlDocumentBuilder;
     }
@@ -39,7 +41,7 @@ public sealed class XmlImportDocumentFactory : IXmlImportDocumentFactory
     {
         try
         {
-            var cheminInitial = Path.Combine(_xmlPathsProvider.CheminFichiersXMLExport, cheminRelatif) + Path.DirectorySeparatorChar;
+            var cheminInitial = Path.Combine(_paths.CheminFichiersXMLExport, cheminRelatif) + Path.DirectorySeparatorChar;
 
             if (!_fileArchiveService.CreateFinalDirectory(cheminInitial, out _generatedFilesDirectory, archiver))
             {

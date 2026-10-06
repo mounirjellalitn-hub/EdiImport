@@ -1,6 +1,7 @@
 using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Core.Models;
 using EDIImportSOR.Core.Xml;
+using EDIImportSOR.Infrastructure.Configuration;
 using EDIImportSOR.Infrastructure.Services;
 using EDIImportSOR.Infrastructure.Startup;
 using EDIImportSOR.Model.Contexts.EdiImport;
@@ -8,6 +9,7 @@ using Hangfire;
 using Hangfire.MemoryStorage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using System.Xml;
 
 namespace EdiImport.Tests;
@@ -22,6 +24,8 @@ public sealed class DependencyInjectionTests
         using var firstScope = provider.CreateScope();
         var sftpService = firstScope.ServiceProvider.GetRequiredService<ISftpService>();
         Assert.IsType<SftpService>(sftpService);
+        Assert.IsType<XmlImportDocumentFactory>(firstScope.ServiceProvider.GetRequiredService<IXmlImportDocumentFactory>());
+        Assert.IsType<XmlImportValidationService>(firstScope.ServiceProvider.GetRequiredService<IXmlImportValidationService>());
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiImportFileService>());
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiEnvoiDossiersOrchestrator>());
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiSalarieXmlMapper>());
@@ -80,7 +84,42 @@ public sealed class DependencyInjectionTests
         Assert.Empty(context.ChangeTracker.Entries<EdiDossierExport>());
     }
 
-    private static ServiceProvider CreateServiceProvider()
+    [Theory]
+    [InlineData("CheminFichiersXMLImport", nameof(XmlPathsOptions.CheminFichiersXMLImport))]
+    [InlineData("CheminFichiersXMLExport", nameof(XmlPathsOptions.CheminFichiersXMLExport))]
+    [InlineData("CheminFichiersXMLCrees", nameof(XmlPathsOptions.CheminFichiersXMLCrees))]
+    [InlineData("CheminFichiersZip", nameof(XmlPathsOptions.CheminFichiersZip))]
+    [InlineData("CheminFichiersOfInactif", nameof(XmlPathsOptions.CheminFichiersOfInactif))]
+    [InlineData("CheminFichiersXMLArchive", nameof(XmlPathsOptions.CheminFichiersXMLArchive))]
+    [InlineData("CheminXSD", nameof(XmlPathsOptions.CheminXSD))]
+    [InlineData("CheminXSD_Entrant", nameof(XmlPathsOptions.CheminXSDEntrant))]
+    [InlineData("CheminFichiersExport", nameof(XmlPathsOptions.CheminFichiersExport))]
+    [InlineData("CheminFichiersXMLExportSignature", nameof(XmlPathsOptions.CheminFichiersXMLExportSignature))]
+    [InlineData("cheminRepRetourFTP", nameof(XmlPathsOptions.CheminRepRetourFTP))]
+    [InlineData("FinChemin", nameof(XmlPathsOptions.FinChemin))]
+    public void Xml_paths_options_bind_existing_configuration_keys(string key, string propertyName)
+    {
+        using var provider = CreateServiceProvider(new Dictionary<string, string?>
+        {
+            [$"CheminReseau:{key}"] = "configured-path"
+        });
+
+        var paths = provider.GetRequiredService<IOptions<XmlPathsOptions>>().Value;
+
+        Assert.Equal("configured-path", typeof(XmlPathsOptions).GetProperty(propertyName)!.GetValue(paths));
+    }
+
+    [Fact]
+    public void Xml_paths_options_default_to_empty_strings_when_section_is_missing()
+    {
+        using var provider = CreateServiceProvider();
+        var paths = provider.GetRequiredService<IOptions<XmlPathsOptions>>().Value;
+
+        Assert.All(typeof(XmlPathsOptions).GetProperties(),
+            property => Assert.Equal(string.Empty, property.GetValue(paths)));
+    }
+
+    private static ServiceProvider CreateServiceProvider(Dictionary<string, string?>? pathsConfiguration = null)
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -94,6 +133,7 @@ public sealed class DependencyInjectionTests
                 ["MessageAPIAccess:ApiMessageClientSecret"] = "test-only-placeholder-not-a-secret",
                 ["MessageAPIAccess:ApiMessageScope"] = "api://test/.default"
             })
+            .AddInMemoryCollection(pathsConfiguration ?? [])
             .Build();
         var services = new ServiceCollection();
         services.AddSingleton<IConfiguration>(configuration);

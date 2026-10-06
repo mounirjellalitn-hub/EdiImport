@@ -1,4 +1,5 @@
 using EDIImportSOR.Core.Interfaces;
+using EDIImportSOR.Infrastructure.Configuration;
 using EDIImportSOR.Infrastructure.Consumers;
 using EDIImportSOR.Infrastructure.Persistence;
 using EDIImportSOR.Infrastructure.Services;
@@ -26,7 +27,8 @@ public static class EdiImportServiceCollectionExtensions
         services.AddSingleton<ISftpService, SftpService>();
         services.AddSingleton<IFileArchiveService, FileArchiveService>();
         services.AddSingleton<ITextEncodingService, TextEncodingService>();
-        services.AddSingleton<IXmlPathsProvider, XmlPathsProvider>();
+        services.AddOptions<XmlPathsOptions>()
+            .Bind(configuration.GetSection(XmlPathsOptions.SectionName));
         services.AddSingleton<IXmlDocumentBuilder, XmlDocumentBuilder>();
         services.AddSingleton<IXmlStreamValidator, XmlStreamValidator>();
 
