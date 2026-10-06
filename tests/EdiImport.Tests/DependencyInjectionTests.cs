@@ -1,5 +1,6 @@
 using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Core.Models;
+using EDIImportSOR.Core.Xml;
 using EDIImportSOR.Infrastructure.Services;
 using EDIImportSOR.Infrastructure.Startup;
 using EDIImportSOR.Model.Contexts.EdiImport;
@@ -7,6 +8,7 @@ using Hangfire;
 using Hangfire.MemoryStorage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using System.Xml;
 
 namespace EdiImport.Tests;
 
@@ -14,6 +16,68 @@ public sealed class DependencyInjectionTests
 {
     [Fact]
     public void Application_services_resolve_in_scopes_without_external_services()
+    {
+        using var provider = CreateServiceProvider();
+
+        using var firstScope = provider.CreateScope();
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiImportFileService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiEnvoiDossiersOrchestrator>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiSalarieXmlMapper>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiFinancialImportService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiAfImportService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiDrImportService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiAtpImportService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiExportOrchestrator>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiExportQueryService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiExportFileService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiImportService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiRecupUidService>());
+        var firstContext = firstScope.ServiceProvider.GetRequiredService<ImportEdiContext>();
+
+        using var secondScope = provider.CreateScope();
+        var secondContext = secondScope.ServiceProvider.GetRequiredService<ImportEdiContext>();
+
+        Assert.NotSame(firstContext, secondContext);
+    }
+
+    [Fact]
+    public void Af_processor_rejects_a_dossier_without_an_ett_reference_without_external_services()
+    {
+        using var provider = CreateServiceProvider();
+        using var scope = provider.CreateScope();
+        var processor = scope.ServiceProvider.GetRequiredService<EdiAfImportService>();
+        var document = new XmlDocument();
+        document.LoadXml("<Dossier />");
+        var sirenEmetteur = string.Empty;
+
+        var result = processor.Process(
+            document.DocumentElement!,
+            null,
+            string.Empty,
+            FileTypeTag.DossierPlan.ToTagName(),
+            string.Empty,
+            "test.xml",
+            string.Empty,
+            ref sirenEmetteur);
+
+        Assert.False(result);
+    }
+
+    [Fact]
+    public void Export_file_service_skips_xml_when_destination_is_missing()
+    {
+        using var provider = CreateServiceProvider();
+        using var scope = provider.CreateScope();
+        var fileService = scope.ServiceProvider.GetRequiredService<EdiExportFileService>();
+        var context = scope.ServiceProvider.GetRequiredService<ImportEdiContext>();
+        var exports = new List<EdiDossierExport> { new() };
+
+        fileService.GenererExportXML(exports, null, "XML");
+
+        Assert.Empty(context.ChangeTracker.Entries<EdiDossierExport>());
+    }
+
+    private static ServiceProvider CreateServiceProvider()
     {
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
@@ -33,24 +97,10 @@ public sealed class DependencyInjectionTests
         services.AddEdiImportServices(configuration);
         services.AddHangfire(options => options.UseMemoryStorage());
 
-        using var provider = services.BuildServiceProvider(new ServiceProviderOptions
+        return services.BuildServiceProvider(new ServiceProviderOptions
         {
             ValidateOnBuild = true,
             ValidateScopes = true
         });
-
-        using var firstScope = provider.CreateScope();
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiEnvoiDossiersOrchestrator>());
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiSalarieXmlMapper>());
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiFinancialImportService>());
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiExportOrchestrator>());
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiImportService>());
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiRecupUidService>());
-        var firstContext = firstScope.ServiceProvider.GetRequiredService<ImportEdiContext>();
-
-        using var secondScope = provider.CreateScope();
-        var secondContext = secondScope.ServiceProvider.GetRequiredService<ImportEdiContext>();
-
-        Assert.NotSame(firstContext, secondContext);
     }
 }

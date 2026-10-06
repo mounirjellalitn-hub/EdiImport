@@ -39,10 +39,16 @@ public static class EdiImportServiceCollectionExtensions
         services.AddSingleton<IXmlExportDocumentFactory, XmlExportDocumentFactory>();
         services.AddSingleton<IXmlExportFileService, XmlExportFileService>();
         services.AddSingleton<ISftpSessionFactory, SftpSessionFactory>();
+        services.AddScoped<EdiImportFileService>();
         services.AddScoped<IEdiEnvoiDossiersOrchestrator, EdiEnvoiDossiersOrchestrator>();
         services.AddScoped<EdiSalarieXmlMapper>();
         services.AddScoped<EdiFinancialImportService>();
+        services.AddScoped<EdiAfImportService>();
+        services.AddScoped<EdiDrImportService>();
+        services.AddScoped<EdiAtpImportService>();
         services.AddScoped<IEdiRecupUidService, EdiRecupUidService>();
+        services.AddScoped<EdiExportQueryService>();
+        services.AddScoped<EdiExportFileService>();
         services.AddScoped<IEdiExportOrchestrator, EdiExportOrchestrator>();
         services.AddScoped<IEdiImportService, EdiImportService>();
 
