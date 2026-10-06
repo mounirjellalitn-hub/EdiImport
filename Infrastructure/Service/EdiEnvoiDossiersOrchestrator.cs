@@ -1403,78 +1403,13 @@ namespace EDIImportSOR.Infrastructure.Services
             var listFraisDR = _financialImportService.GetListeFraisDRFromBaliseStagiaire(xmlData.StagiaireNode, tauxTva, typeDossier, disDossier, idModule, dossierEdi.EdiStagiaires.ToList(), out attestationDRs);
 
             _financialImportService.TraiterMontantCp(nodePec, listFraisDR, disDossier, tauxTva, idModule);
-            _financialImportService.RemplirDatesAttestation(attestationDRs, xmlData);
+            _financialImportService.RemplirDatesAttestation(
+                attestationDRs,
+                xmlData.DateDebut,
+                xmlData.DateFin,
+                xmlData.Duree);
 
             return listFraisDR;
-        }
-
-        private void _financialImportService.TraiterMontantCp(XmlNode nodePec, List<FraisDR> listFraisDR, DisDossier disDossier, decimal tauxTva, int idModule)
-        {
-            var hasCPParStagiaire = listFraisDR.Any(x => x.SousNatureFraisE == SousNatureFraisEnum.MontantCp);
-            var totalCPDemande = listFraisDR.Where(x => x.SousNatureFraisE == SousNatureFraisEnum.MontantCp).Sum(x => x.MontantDemande);
-
-            if (!hasCPParStagiaire || totalCPDemande == 0)
-            {
-                var montantCPDossier = TryParseDecimal(nodePec.SelectSingleNode(DossierXmlTag.MtCpFormationD.ToTagName())) ?? 0;
-
-                if (montantCPDossier > 0 && disDossier.DisDossierStagiaires.Any())
-                {
-                    RepartirMontantCp(listFraisDR, disDossier, montantCPDossier, tauxTva, idModule);
-                    CorrigerArrondis(listFraisDR, montantCPDossier);
-                }
-            }
-        }
-
-        private void RepartirMontantCp(List<FraisDR> listFraisDR, DisDossier disDossier, decimal montantCPDossier, decimal tauxTva, int idModule)
-        {
-            decimal montantParStagiaire = Math.Round(montantCPDossier / disDossier.DisDossierStagiaires.Count(), 2);
-
-            foreach (var stagiaire in disDossier.DisDossierStagiaires)
-            {
-                var fraisCP = listFraisDR.FirstOrDefault(x => x.SousNatureFraisE == SousNatureFraisEnum.MontantCp && x.IdSalarie == stagiaire.IdIndividuAdhEtablissement);
-
-                if (fraisCP != null)
-                {
-                    fraisCP.MontantDemande = montantParStagiaire;
-                    fraisCP.MontantDemandeRemboursement = montantParStagiaire;
-                }
-                else
-                {
-                    listFraisDR.Add(new FraisDR
-                    {
-                        IdModule = idModule,
-                        IdSalarie = stagiaire.IdIndividuAdhEtablissement,
-                        MontantDemande = montantParStagiaire,
-                        MontantDemandeRemboursement = montantParStagiaire,
-                        SousNatureFraisE = SousNatureFraisEnum.MontantCp,
-                        NatureFrais = "Pedagogique",
-                        TauxTva = tauxTva
-                    });
-                }
-            }
-        }
-
-        private void CorrigerArrondis(List<FraisDR> listFraisDR, decimal montantCPDossier)
-        {
-            var totalMontant = listFraisDR.Where(x => x.SousNatureFraisE == SousNatureFraisEnum.MontantCp).Sum(x => x.MontantDemande);
-
-            if (montantCPDossier != totalMontant)
-            {
-                var lastFrais = listFraisDR.Last(x => x.SousNatureFraisE == SousNatureFraisEnum.MontantCp);
-                lastFrais.MontantDemande += (montantCPDossier - totalMontant);
-            }
-        }
-
-        private void _financialImportService.RemplirDatesAttestation(List<AttestationDR> attestationDRs, XmlData xmlData)
-        {
-            foreach (var atp in attestationDRs)
-            {
-                atp.DateDebut ??= xmlData.DateDebut;
-                atp.DateFin ??= xmlData.DateFin;
-
-                if (!atp.Duree.HasValue || atp.Duree.Value == 0)
-                    atp.Duree = xmlData.Duree ?? 0;
-            }
         }
 
         private DemandeRemboursement ConstruireDemandeRemboursement(DisDossier disDossier, EdiDossier dossierEdi, XmlData xmlData, List<FraisDR> listFraisDR, List<AttestationDR> attestationDRs, string typeDossier)

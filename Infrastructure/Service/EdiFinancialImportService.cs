@@ -1,6 +1,7 @@
 using System.Xml;
 using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Core.Xml;
+using EDIImportSOR.Model;
 using EDIImportSOR.Model.Af.Enums;
 using EDIImportSOR.Model.Contexts.EdiImport;
 using EDIImportSOR.Model.Contexts.SorAkto;
@@ -16,6 +17,95 @@ public sealed class EdiFinancialImportService
     public EdiFinancialImportService(ILogService logService)
     {
         _logService = logService;
+    }
+
+    public void TraiterMontantCp(XmlNode nodePec, List<FraisDR> listFraisDR, DisDossier disDossier, decimal tauxTva, int idModule)
+    {
+        var cpParStagiaire = listFraisDR.Where(x => x.SousNatureFraisE == SousNatureFraisEnum.MontantCp).ToList();
+        var totalCpDemande = cpParStagiaire.Sum(x => x.MontantDemande);
+        if (cpParStagiaire.Count == 0 || totalCpDemande == 0)
+        {
+            var montantCpDossier = TryParseDecimal(nodePec.SelectSingleNode(DossierXmlTag.MtCpFormationD.ToTagName())) ?? 0;
+            if (montantCpDossier > 0 && disDossier.DisDossierStagiaires.Any())
+            {
+                RepartirMontantCp(listFraisDR, disDossier, montantCpDossier, tauxTva, idModule);
+                CorrigerArrondis(listFraisDR, montantCpDossier);
+            }
+        }
+    }
+
+    public void RemplirDatesAttestation(
+        List<AttestationDR> attestations,
+        DateOnly? dateDebut,
+        DateOnly? dateFin,
+        decimal? duree)
+    {
+        foreach (var attestation in attestations)
+        {
+            attestation.DateDebut ??= dateDebut;
+            attestation.DateFin ??= dateFin;
+            if (!attestation.Duree.HasValue || attestation.Duree.Value == 0)
+            {
+                attestation.Duree = duree ?? 0;
+            }
+        }
+    }
+
+    private static void RepartirMontantCp(
+        List<FraisDR> listFraisDR,
+        DisDossier disDossier,
+        decimal montantCpDossier,
+        decimal tauxTva,
+        int idModule)
+    {
+        var stagiaires = disDossier.DisDossierStagiaires.ToList();
+        var montantParStagiaire = Math.Round(montantCpDossier / stagiaires.Count, 2);
+        foreach (var stagiaire in stagiaires)
+        {
+            var fraisCp = listFraisDR.FirstOrDefault(x =>
+                x.SousNatureFraisE == SousNatureFraisEnum.MontantCp
+                && x.IdSalarie == stagiaire.IdIndividuAdhEtablissement);
+            if (fraisCp is not null)
+            {
+                fraisCp.MontantDemande = montantParStagiaire;
+                fraisCp.MontantDemandeRemboursement = montantParStagiaire;
+            }
+            else
+            {
+                listFraisDR.Add(new FraisDR
+                {
+                    IdModule = idModule,
+                    IdSalarie = stagiaire.IdIndividuAdhEtablissement,
+                    MontantDemande = montantParStagiaire,
+                    MontantDemandeRemboursement = montantParStagiaire,
+                    SousNatureFraisE = SousNatureFraisEnum.MontantCp,
+                    NatureFrais = "Pedagogique",
+                    TauxTva = tauxTva
+                });
+            }
+        }
+    }
+
+    private static void CorrigerArrondis(List<FraisDR> listFraisDR, decimal montantCpDossier)
+    {
+        var totalMontant = listFraisDR
+            .Where(x => x.SousNatureFraisE == SousNatureFraisEnum.MontantCp)
+            .Sum(x => x.MontantDemande);
+        if (montantCpDossier != totalMontant)
+        {
+            var dernierFrais = listFraisDR.Last(x => x.SousNatureFraisE == SousNatureFraisEnum.MontantCp);
+            dernierFrais.MontantDemande += montantCpDossier - totalMontant;
+        }
+    }
+
+    private static decimal? TryParseDecimal(XmlNode? node)
+    {
+        if (node is null || string.IsNullOrEmpty(node.InnerText))
+        {
+            return null;
+        }
+
+        return decimal.TryParse(node.InnerText.Replace(".", ","), out var result) ? result : null;
     }
 
         public List<FraisDR> GetListeFraisDRFromBaliseStagiaire(XmlNodeList? XNodeStagiaireList, decimal tauxTva, string typeDossierStagiaire,

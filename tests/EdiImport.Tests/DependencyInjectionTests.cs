@@ -1,5 +1,6 @@
 using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Core.Models;
+using EDIImportSOR.Infrastructure.Services;
 using EDIImportSOR.Infrastructure.Startup;
 using EDIImportSOR.Model.Contexts.EdiImport;
 using Hangfire;
@@ -40,6 +41,8 @@ public sealed class DependencyInjectionTests
 
         using var firstScope = provider.CreateScope();
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiEnvoiDossiersOrchestrator>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiSalarieXmlMapper>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiFinancialImportService>());
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiExportOrchestrator>());
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiImportService>());
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiRecupUidService>());

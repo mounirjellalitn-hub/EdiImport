@@ -1,6 +1,7 @@
 using System.Xml;
 using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Core.Xml;
+using EDIImportSOR.Model.Af.Enums;
 using EDIImportSOR.Model;
 using EDIImportSOR.Model.Af.Models;
 using EDIImportSOR.Model.Contexts.EdiImport;

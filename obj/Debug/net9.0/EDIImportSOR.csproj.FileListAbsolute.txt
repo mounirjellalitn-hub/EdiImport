@@ -145,3 +145,5 @@
 /home/runner/work/EdiImport/EdiImport/bin/Debug/net9.0/Azure.Security.KeyVault.Secrets.dll
 /home/runner/work/EdiImport/EdiImport/bin/Debug/net9.0/System.ClientModel.dll
 /home/runner/work/EdiImport/EdiImport/bin/Debug/net9.0/System.Net.ServerSentEvents.dll
+/home/runner/work/EdiImport/EdiImport/bin/Debug/net9.0/tests/EdiImport.Tests/obj/EdiImport.Tests.csproj.nuget.dgspec.json
+/home/runner/work/EdiImport/EdiImport/bin/Debug/net9.0/tests/EdiImport.Tests/obj/project.assets.json
