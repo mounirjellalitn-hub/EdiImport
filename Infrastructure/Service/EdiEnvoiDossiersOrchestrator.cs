@@ -22,19 +22,10 @@ namespace EDIImportSOR.Infrastructure.Services
     /// <summary>
     /// Orchestrates the end-to-end ingestion of EDI dossiers received over
     /// SFTP: directory/zip handling, XML parsing/validation, AF/DR/ATP
-    /// domain mapping, frais/CP financial calculation, calling the Message
-    /// API and persisting the results across the three EF Core contexts.
+    /// orchestration, calling the Message API and persisting the results
+    /// across the three EF Core contexts. Stagiaire XML mapping and financial
+    /// calculations are delegated to specialized services.
     /// </summary>
-    /// <remarks>
-    /// This class is a direct, DI-modernized port of the former
-    /// <c>Service/EDIImportEnvoiDossiersService.cs</c> (2696 lines). It
-    /// remains a single large class for now; splitting it into the
-    /// <c>EdiFileIngestionService</c> / <c>AfDossierParser</c> /
-    /// <c>AtpDossierParser</c> / <c>DemandeRemboursementBuilder</c> /
-    /// <c>DossierRepository</c> classes proposed by the refactor plan is a
-    /// recommended, carefully-tested follow-up given the scale and
-    /// financial-correctness sensitivity of this logic (CP/frais rounding).
-    /// </remarks>
     public sealed class EdiEnvoiDossiersOrchestrator : IEdiEnvoiDossiersOrchestrator
     {
         #region Declarations
