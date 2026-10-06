@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EDIImportSOR")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9b8bbbd2c95bb3489d79654bbecca9aeb25c75ff")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+54cfc10ff19849a966c4ecaaa024514cffd13c8e")]
 [assembly: System.Reflection.AssemblyProductAttribute("EDIImportSOR")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EDIImportSOR")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
