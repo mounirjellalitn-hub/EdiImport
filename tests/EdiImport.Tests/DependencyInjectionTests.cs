@@ -20,16 +20,16 @@ public sealed class DependencyInjectionTests
         using var provider = CreateServiceProvider();
 
         using var firstScope = provider.CreateScope();
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiImportFileService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiImportFileService>());
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiEnvoiDossiersOrchestrator>());
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiSalarieXmlMapper>());
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiFinancialImportService>());
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiAfImportService>());
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiDrImportService>());
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiAtpImportService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiSalarieXmlMapper>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiFinancialImportService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiAfImportService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiDrImportService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiAtpImportService>());
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiExportOrchestrator>());
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiExportQueryService>());
-        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<EdiExportFileService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiExportQueryService>());
+        Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiExportFileService>());
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiImportService>());
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiRecupUidService>());
         var firstContext = firstScope.ServiceProvider.GetRequiredService<ImportEdiContext>();
@@ -45,7 +45,7 @@ public sealed class DependencyInjectionTests
     {
         using var provider = CreateServiceProvider();
         using var scope = provider.CreateScope();
-        var processor = scope.ServiceProvider.GetRequiredService<EdiAfImportService>();
+        var processor = scope.ServiceProvider.GetRequiredService<IEdiAfImportService>();
         var document = new XmlDocument();
         document.LoadXml("<Dossier />");
         var sirenEmetteur = string.Empty;
@@ -68,7 +68,7 @@ public sealed class DependencyInjectionTests
     {
         using var provider = CreateServiceProvider();
         using var scope = provider.CreateScope();
-        var fileService = scope.ServiceProvider.GetRequiredService<EdiExportFileService>();
+        var fileService = scope.ServiceProvider.GetRequiredService<IEdiExportFileService>();
         var context = scope.ServiceProvider.GetRequiredService<ImportEdiContext>();
         var exports = new List<EdiDossierExport> { new() };
 

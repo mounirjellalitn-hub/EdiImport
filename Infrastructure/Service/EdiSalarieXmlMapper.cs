@@ -10,7 +10,7 @@ using EDIImportSOR.Model.ValueObjects;
 
 namespace EDIImportSOR.Infrastructure.Services;
 
-public sealed class EdiSalarieXmlMapper
+public sealed class EdiSalarieXmlMapper : IEdiSalarieXmlMapper
 {
     private readonly IBusinessCalendarService _businessCalendarService;
     private readonly ILogService _logService;

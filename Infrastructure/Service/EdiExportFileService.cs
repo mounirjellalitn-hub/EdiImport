@@ -11,7 +11,7 @@ using System.Xml;
 
 namespace EDIImportSOR.Infrastructure.Services
 {
-    public sealed class EdiExportFileService
+    public sealed class EdiExportFileService : IEdiExportFileService
     {
         private readonly IConfiguration _config;
         private readonly IXmlExportDocumentFactory _xmlDocumentFactory;

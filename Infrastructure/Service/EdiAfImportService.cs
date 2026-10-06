@@ -19,13 +19,13 @@ using System.Xml;
 
 namespace EDIImportSOR.Infrastructure.Services
 {
-    public sealed class EdiAfImportService
+    public sealed class EdiAfImportService : IEdiAfImportService
     {
         private readonly ImportEdiContext _contextImportEDI;
         private readonly IMessageApiClient _apiMessage;
         private readonly ILogService _logService;
-        private readonly EdiSalarieXmlMapper _salarieXmlMapper;
-        private readonly EdiFinancialImportService _financialImportService;
+        private readonly IEdiSalarieXmlMapper _salarieXmlMapper;
+        private readonly IEdiFinancialImportService _financialImportService;
         private List<TranscodageCsp> tRANSCODAGE_CSPs = [];
         private List<TranscodageNaturecontrat> tRANSCODAGE_NATURECONTRATs = [];
         private List<TranscodageModalitepedagogique> tRANSCODAGE_MODALITEPEDAGOGIQUEs = [];
@@ -39,8 +39,8 @@ namespace EDIImportSOR.Infrastructure.Services
             ImportEdiContext contextImportEDI,
             IMessageApiClient apiMessage,
             ILogService logService,
-            EdiSalarieXmlMapper salarieXmlMapper,
-            EdiFinancialImportService financialImportService)
+            IEdiSalarieXmlMapper salarieXmlMapper,
+            IEdiFinancialImportService financialImportService)
         {
             _contextImportEDI = contextImportEDI;
             _apiMessage = apiMessage;

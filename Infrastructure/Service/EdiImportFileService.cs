@@ -23,7 +23,7 @@ namespace EDIImportSOR.Infrastructure.Services
     /// Handles SFTP intake, XML validation/response files, and dispatches dossiers
     /// to the AF, DR, and ATP processors.
     /// </summary>
-    public sealed class EdiImportFileService
+    public sealed class EdiImportFileService : IEdiImportFileService
     {
         #region Declarations
         private readonly IConfiguration _config;
@@ -38,9 +38,9 @@ namespace EDIImportSOR.Infrastructure.Services
         private readonly ISftpTransferService _sftpTransferService;
         private readonly ILogService _logService;
         private readonly IFileArchiveService _fileArchiveService;
-        private readonly EdiAfImportService _afImportService;
-        private readonly EdiDrImportService _drImportService;
-        private readonly EdiAtpImportService _atpImportService;
+        private readonly IEdiAfImportService _afImportService;
+        private readonly IEdiDrImportService _drImportService;
+        private readonly IEdiAtpImportService _atpImportService;
         private ISftpSession? _sftpSession;
         #endregion
 
@@ -58,9 +58,9 @@ namespace EDIImportSOR.Infrastructure.Services
             ISftpTransferService sftpTransferService,
             ILogService logService,
             IFileArchiveService fileArchiveService,
-            EdiAfImportService afImportService,
-            EdiDrImportService drImportService,
-            EdiAtpImportService atpImportService)
+            IEdiAfImportService afImportService,
+            IEdiDrImportService drImportService,
+            IEdiAtpImportService atpImportService)
         {
             _config = config;
             _contextImportEDI = contextImportEDI;

@@ -7,9 +7,9 @@ namespace EDIImportSOR.Infrastructure.Services;
 /// <summary>Public entry point for processing incoming EDI dossier files.</summary>
 public sealed class EdiEnvoiDossiersOrchestrator : IEdiEnvoiDossiersOrchestrator
 {
-    private readonly EdiImportFileService _fileImportService;
+    private readonly IEdiImportFileService _fileImportService;
 
-    public EdiEnvoiDossiersOrchestrator(EdiImportFileService fileImportService)
+    public EdiEnvoiDossiersOrchestrator(IEdiImportFileService fileImportService)
     {
         _fileImportService = fileImportService;
     }

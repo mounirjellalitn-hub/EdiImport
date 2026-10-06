@@ -10,7 +10,7 @@ using EDIImportSOR.Model.Enums;
 
 namespace EDIImportSOR.Infrastructure.Services;
 
-public sealed class EdiFinancialImportService
+public sealed class EdiFinancialImportService : IEdiFinancialImportService
 {
     private readonly ILogService _logService;
 

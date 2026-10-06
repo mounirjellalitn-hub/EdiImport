@@ -11,7 +11,7 @@ using System.Xml;
 
 namespace EDIImportSOR.Infrastructure.Services
 {
-    public sealed class EdiExportQueryService
+    public sealed class EdiExportQueryService : IEdiExportQueryService
     {
         private readonly ContextSorBackOffice _contextSorAkto;
         private readonly ImportEdiContext _contextEdiImport;

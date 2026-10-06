@@ -15,13 +15,13 @@ namespace EDIImportSOR.Infrastructure.Services
     public sealed class EdiExportOrchestrator : IEdiExportOrchestrator
     {
         private readonly ILogService _logService;
-        private readonly EdiExportQueryService _queryService;
-        private readonly EdiExportFileService _fileService;
+        private readonly IEdiExportQueryService _queryService;
+        private readonly IEdiExportFileService _fileService;
 
         public EdiExportOrchestrator(
             ILogService logService,
-            EdiExportQueryService queryService,
-            EdiExportFileService fileService)
+            IEdiExportQueryService queryService,
+            IEdiExportFileService fileService)
         {
             _logService = logService;
             _queryService = queryService;

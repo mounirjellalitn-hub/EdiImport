@@ -19,20 +19,20 @@ using System.Xml;
 
 namespace EDIImportSOR.Infrastructure.Services
 {
-    public sealed class EdiAtpImportService
+    public sealed class EdiAtpImportService : IEdiAtpImportService
     {
         private readonly ImportEdiContext _contextImportEDI;
         private readonly ContextSorBackOffice _contextSorAkto;
         private readonly IMessageApiClient _apiMessage;
         private readonly ILogService _logService;
-        private readonly EdiFinancialImportService _financialImportService;
+        private readonly IEdiFinancialImportService _financialImportService;
 
         public EdiAtpImportService(
             ImportEdiContext contextImportEDI,
             ContextSorBackOffice contextSorAkto,
             IMessageApiClient apiMessage,
             ILogService logService,
-            EdiFinancialImportService financialImportService)
+            IEdiFinancialImportService financialImportService)
         {
             _contextImportEDI = contextImportEDI;
             _contextSorAkto = contextSorAkto;

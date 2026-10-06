@@ -39,16 +39,16 @@ public static class EdiImportServiceCollectionExtensions
         services.AddSingleton<IXmlExportDocumentFactory, XmlExportDocumentFactory>();
         services.AddSingleton<IXmlExportFileService, XmlExportFileService>();
         services.AddSingleton<ISftpSessionFactory, SftpSessionFactory>();
-        services.AddScoped<EdiImportFileService>();
+        services.AddScoped<IEdiImportFileService, EdiImportFileService>();
         services.AddScoped<IEdiEnvoiDossiersOrchestrator, EdiEnvoiDossiersOrchestrator>();
-        services.AddScoped<EdiSalarieXmlMapper>();
-        services.AddScoped<EdiFinancialImportService>();
-        services.AddScoped<EdiAfImportService>();
-        services.AddScoped<EdiDrImportService>();
-        services.AddScoped<EdiAtpImportService>();
+        services.AddScoped<IEdiSalarieXmlMapper, EdiSalarieXmlMapper>();
+        services.AddScoped<IEdiFinancialImportService, EdiFinancialImportService>();
+        services.AddScoped<IEdiAfImportService, EdiAfImportService>();
+        services.AddScoped<IEdiDrImportService, EdiDrImportService>();
+        services.AddScoped<IEdiAtpImportService, EdiAtpImportService>();
         services.AddScoped<IEdiRecupUidService, EdiRecupUidService>();
-        services.AddScoped<EdiExportQueryService>();
-        services.AddScoped<EdiExportFileService>();
+        services.AddScoped<IEdiExportQueryService, EdiExportQueryService>();
+        services.AddScoped<IEdiExportFileService, EdiExportFileService>();
         services.AddScoped<IEdiExportOrchestrator, EdiExportOrchestrator>();
         services.AddScoped<IEdiImportService, EdiImportService>();
 
