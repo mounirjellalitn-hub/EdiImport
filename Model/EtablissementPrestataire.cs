@@ -33,7 +33,7 @@ public class EtablissementPrestataire
         set => _certificationQualiopiStrings = value?.Select(v => v.ToString()).ToArray() ?? new List<string>().ToArray();
     }
 
-    private string[] _certificationQualiopiStrings;
+    private string[]? _certificationQualiopiStrings;
     [JsonIgnore]
     public EtatAdministratifEnum EtatAdministratifE { get; set; }
     public string? EtatAdministratif { get { return EtatAdministratifE.ToString(); } }
@@ -46,5 +46,5 @@ public class Nda
 {
     public required string Valeur { get; set; }
     [JsonIgnore]
-    public CertificationQualiopiEnum[] CertificationQualiopi { get; set; }
+    public CertificationQualiopiEnum[]? CertificationQualiopi { get; set; }
 }

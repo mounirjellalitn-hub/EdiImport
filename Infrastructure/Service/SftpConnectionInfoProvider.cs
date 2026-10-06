@@ -20,9 +20,13 @@ public sealed class SftpConnectionInfoProvider
     public Renci.SshNet.ConnectionInfo CreateConnectionInfo()
     {
         return new PasswordConnectionInfo(
-            _configuration.GetValue<string>("SftpAccess:FtpIP"),
+            GetRequiredValue("SftpAccess:FtpIP"),
             _configuration.GetValue<int>("SftpAccess:FtpPort"),
-            _configuration.GetValue<string>("SftpAccess:FtpUser"),
-            _configuration.GetValue<string>("SftpAccess:FtpPassword"));
+            GetRequiredValue("SftpAccess:FtpUser"),
+            GetRequiredValue("SftpAccess:FtpPassword"));
     }
+
+    private string GetRequiredValue(string key) =>
+        _configuration.GetValue<string>(key)
+        ?? throw new InvalidOperationException($"La configuration '{key}' est obligatoire.");
 }

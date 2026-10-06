@@ -15,12 +15,12 @@ public class DemandeRemboursement
     public string? Dispositif { get { return DispositifE.ToString(); } }
     public required EtablissementDR EtablissementPrincipal { get; set; }
     public int? IdGuhDossier { get; set; }
-    public List<FraisDR> Frais { get; set; }
-    public List<AttestationDR> Attestations { get; set; }
+    public List<FraisDR> Frais { get; set; } = [];
+    public List<AttestationDR> Attestations { get; set; } = [];
     public Financement? Financement { get; set; }
     public string? Commentaire { get; set; }
     public required string Id { get; set; }
-    public string AvecSimplificationAdministrative { get; set; }
+    public string? AvecSimplificationAdministrative { get; set; }
     [JsonIgnore]
     public bool IndHaveRAC { get; set; }
     public bool VerifierChampsObligatoires(out string message)

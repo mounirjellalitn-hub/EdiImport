@@ -20,7 +20,7 @@ public sealed class XmlExportDocumentFactory : IXmlExportDocumentFactory
         _xmlDocumentBuilder = xmlDocumentBuilder;
     }
 
-    public bool CreerXML(XmlDocument document, string titre, ref string generatedFilePath, ref XmlElement contenus)
+    public bool CreerXML(XmlDocument document, string titre, ref string generatedFilePath, ref XmlElement? contenus)
     {
         try
         {
@@ -44,6 +44,12 @@ public sealed class XmlExportDocumentFactory : IXmlExportDocumentFactory
     {
         try
         {
+            if (string.IsNullOrEmpty(export.TypeDossier))
+            {
+                _logService.WriteLog("Type de dossier manquant pour l'export XML.");
+                return false;
+            }
+
             var contentElement = document.CreateElement(export.TypeDossier);
             if (!CreerElementXML(document, parentElement, contentElement, true, string.Empty))
             {
@@ -55,7 +61,7 @@ public sealed class XmlExportDocumentFactory : IXmlExportDocumentFactory
             {
                 [RemboursementXmlTag.ReferenceStagiaire.ToTagName()] = export.ReferenceStagiaire ?? string.Empty,
                 [RemboursementXmlTag.DateRemb.ToTagName()] = export.DateRemboursement?.ToString("dd/MM/yyyy") ?? string.Empty,
-                [RemboursementXmlTag.MontantRemb.ToTagName()] = export.MontantRemb.ToString(),
+                [RemboursementXmlTag.MontantRemb.ToTagName()] = export.MontantRemb?.ToString() ?? string.Empty,
                 [RemboursementXmlTag.CommentRemb.ToTagName()] = export.CommentRemb ?? string.Empty,
                 [RemboursementXmlTag.NumVirement.ToTagName()] = export.NumVirement ?? string.Empty,
                 [RemboursementXmlTag.NomStagiaire.ToTagName()] = export.NomStagiaire ?? string.Empty,
@@ -97,7 +103,7 @@ public sealed class XmlExportDocumentFactory : IXmlExportDocumentFactory
                 [AtpXmlTag.ReferenceAtp.ToTagName()] = export.ReferenceAtp ?? string.Empty,
                 [RemboursementXmlTag.ReferenceStagiaire.ToTagName()] = export.ReferenceStagiaire ?? string.Empty,
                 [RemboursementXmlTag.DateRemb.ToTagName()] = export.DateRemboursement?.ToString("dd/MM/yyyy") ?? string.Empty,
-                [RemboursementXmlTag.MontantRemb.ToTagName()] = export.MontantRemb.ToString(),
+                [RemboursementXmlTag.MontantRemb.ToTagName()] = export.MontantRemb?.ToString() ?? string.Empty,
                 [RemboursementXmlTag.CommentRemb.ToTagName()] = export.CommentRemb ?? string.Empty,
                 [RemboursementXmlTag.NumVirement.ToTagName()] = export.NumVirement ?? string.Empty,
                 [RemboursementXmlTag.NomStagiaire.ToTagName()] = export.NomStagiaire ?? string.Empty,

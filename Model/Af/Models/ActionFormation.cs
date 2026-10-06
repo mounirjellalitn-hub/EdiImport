@@ -14,7 +14,7 @@ public class ActionFormation
     public bool ValidationNotice { get; set; } // 168
     public required Employeur Employeur { get; set; } // 1, 2, 3, 4, 5, 6, 7, 8, 9
     public Formation? Formation { get; set; }
-    public List<Salarie> Salaries { get; set; }
+    public List<Salarie> Salaries { get; set; } = [];
     public string? ReferenceProjet { get; set; }
     public string? Commentaire { get; set; }
     public string? LieuSignature { get; set; } // 

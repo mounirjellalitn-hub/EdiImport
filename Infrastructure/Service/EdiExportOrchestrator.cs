@@ -182,7 +182,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                                         join pai in _contextSorAkto.DisPaiements on reg.IdPaiement equals pai.Id
                                                         where dossier.IdSource == 38 /*EDI TT*/ && dossier.IdTypeDossier == 1 && reg.IdDossierModule == mdl.Id
                                                         && reg.MontantHt > 0
-                                                        && pai.DatePaiement.HasValue && pai.DatePaiement.Value.Date >= new DateTime(2026,1,1)/*DateTime.Now.Date.AddDays(-7)*/ && sirenList.Contains(ent.Siren)
+                                                        && pai.DatePaiement.HasValue && pai.DatePaiement.GetValueOrDefault().Date >= new DateTime(2026,1,1)/*DateTime.Now.Date.AddDays(-7)*/ && sirenList.Contains(ent.Siren)
                                                         select new EdiDossierExport()
                                                         {
                                                             ReferenceStagiaire = ind.Matricule,
@@ -190,7 +190,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                                             DateRemboursement = pai.DatePaiement,
                                                             CommentRemb = pai.Commentaire,
                                                             NumVirement = pai.ReferencePaiement,
-                                                            NomStagiaire = !string.IsNullOrEmpty(stg.Nom) ? stg.Nom.ToUpper() : "",
+                                                            NomStagiaire = (stg.Nom ?? string.Empty).ToUpper(),
                                                             RefDossierEtt = mdl.Reference,
                                                             CodeDossierSor = dossier.IdExterne,
                                                             IntituleFormation = mdl.Libelle,
@@ -249,7 +249,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                                         join pai in _contextSorAkto.DisPaiements on reg.IdPaiement equals pai.Id
                                                         where dr.IdSource == 38 && (dossier.IdTypeDossier == 2 || dossier.IdTypeDossier == 7)
                                                         && reg.MontantHt > 0
-                                                        && pai.DatePaiement.HasValue && pai.DatePaiement.Value.Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/ && sirenList.Contains(ent.Siren)
+                                                        && pai.DatePaiement.HasValue && pai.DatePaiement.GetValueOrDefault().Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/ && sirenList.Contains(ent.Siren)
                                                         select new EdiDossierExport()
                                                         {
                                                             ReferenceStagiaire = ind.Matricule,
@@ -257,7 +257,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                                             DateRemboursement = pai.DatePaiement,
                                                             CommentRemb = pai.Commentaire,
                                                             NumVirement = pai.ReferencePaiement,
-                                                            NomStagiaire = !string.IsNullOrEmpty(stg.Nom) ? stg.Nom.ToUpper() : "",
+                                                            NomStagiaire = (stg.Nom ?? string.Empty).ToUpper(),
                                                             RefDossierEtt = mdl.Reference,
                                                             CodeDossierSor = dossier.IdExterne,
                                                             IntituleFormation = mdl.Libelle,
@@ -328,7 +328,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                                         join pai in _contextSorAkto.DisPaiements on reg.IdPaiement equals pai.Id
                                                         where dossier.IdSource == 38 /*EDI TT*/ && dossier.IdTypeDossier == 1 && reg.IdDossierModule == mdl.Id
                                                         && reg.MontantHt > 0
-                                                        && pai.DatePaiement.HasValue && pai.DatePaiement.Value.Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/
+                                                        && pai.DatePaiement.HasValue && pai.DatePaiement.GetValueOrDefault().Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/
                                                         select new EdiDossierExport()
                                                         {
                                                             IdGroupe = eta.IdGroupe,
@@ -337,7 +337,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                                             DateRemboursement = pai.DatePaiement,
                                                             CommentRemb = pai.Commentaire,
                                                             NumVirement = pai.ReferencePaiement,
-                                                            NomStagiaire = !string.IsNullOrEmpty(stg.Nom) ? stg.Nom.ToUpper() : "",
+                                                            NomStagiaire = (stg.Nom ?? string.Empty).ToUpper(),
                                                             RefDossierEtt = mdl.Reference,
                                                             CodeDossierSor = dossier.IdExterne,
                                                             IntituleFormation = mdl.Libelle,
@@ -411,7 +411,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                                        where dr.IdSource == 38
                                                          && (dossier.IdTypeDossier == 2 || dossier.IdTypeDossier == 7)
                                                          && reg.MontantHt > 0
-                                                        && pai.DatePaiement.HasValue && pai.DatePaiement.Value.Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/
+                                                        && pai.DatePaiement.HasValue && pai.DatePaiement.GetValueOrDefault().Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/
                                                         select new EdiDossierExport()
                                                        {                                                           
                                                            ReferenceStagiaire = ind.Matricule,
@@ -419,7 +419,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                                            DateRemboursement = pai.DatePaiement,
                                                            CommentRemb = pai.Commentaire,
                                                            NumVirement = pai.ReferencePaiement,
-                                                           NomStagiaire = !string.IsNullOrEmpty(stg.Nom) ? stg.Nom.ToUpper() : "",
+                                                           NomStagiaire = (stg.Nom ?? string.Empty).ToUpper(),
                                                            RefDossierEtt = mdl.Reference,
                                                            CodeDossierSor = dossier.IdExterne,
                                                            IntituleFormation = mdl.Libelle,
@@ -518,7 +518,7 @@ namespace EDIImportSOR.Infrastructure.Services
             catch (Exception ex)
             {
                 _logService.WriteLog(ex.Message);
-                return null;
+                return new List<EdiDossierExport>();
             }
         }
         private List<DossierExportDatEDI> GetDossierExportDatEDIs(List<string?> sirenList)
@@ -571,7 +571,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                        && reg.Key.IdIndividuAdhEtablissement == fdc.Key.IdIndividuAdhEtablissement
                                        && reg.Key.IdFinancement == fpf.Id
                                        && reg.MontantHt > 0
-                                       && pai.DatePaiement.HasValue && pai.DatePaiement.Value.Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/
+                                       && pai.DatePaiement.HasValue && pai.DatePaiement.GetValueOrDefault().Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/
                                        && fact.IdAdhEtablissement.HasValue
                                     && sirenList.Contains(ent.Siren)
                                    //to do exclure les signatures déjà envoyées 
@@ -596,7 +596,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                        MT_FA_TTC = faTypeCoutIds.Contains(fpf.IdTypeCout ?? 0) ? reg.MontantTtc : 0,//A valider 
                                        MT_FD_TTC = fdTypeCoutIds.Contains(fpf.IdTypeCout ?? 0) ? reg.MontantTtc : 0,//A valider 
                                        //MT_DEPASSEMENT_TTC = new List<int> { 2, 7 }.Contains(dossier.IdTypeDossier) ? reg.MontantTtc : 0,
-                                       ANNEE = "du " + (pai.DatePaiement.HasValue ? pai.DatePaiement.Value.ToString("yyyyMMdd") : ""),
+                                       ANNEE = "du " + (pai.DatePaiement.HasValue ? pai.DatePaiement.GetValueOrDefault().ToString("yyyyMMdd") : ""),
                                        ANNEE_BUDGET = fpf.AnneeFiscale != null ? fpf.AnneeFiscale.ToString() : "",
                                        NumVirement = pai.ReferencePaiement,
                                        DateRemboursement = pai.DatePaiement,
@@ -730,7 +730,7 @@ namespace EDIImportSOR.Infrastructure.Services
                     from nval in uo.DefaultIfEmpty()
                     where (dos.IdTypeDossier == 2 || dos.IdTypeDossier == 7)
                                // && dossier.IdSource == 38                              
-                               && pai.DatePaiement.HasValue && pai.DatePaiement.Value.Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/ && sirenList.Contains(ent.Siren)
+                               && pai.DatePaiement.HasValue && pai.DatePaiement.GetValueOrDefault().Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/ && sirenList.Contains(ent.Siren)
                                && (tbuOpt.Id > 0 || !new List<int?> { 231, 261, 413, 411 }.Contains(envOpt.IdTypeEnveloppe))
                     select new DossierExportDatEDI()
                                {
@@ -745,7 +745,7 @@ namespace EDIImportSOR.Infrastructure.Services
                                    MT_DEPASSEMENT_TTC = reg.MontantTtc,
                                    MT_REGLE_TTC = reg.MontantTtc,
                                    MontantRemb = reg.MontantHt,
-                                   ANNEE = "du " + (pai.DatePaiement.HasValue ? pai.DatePaiement.Value.ToString("yyyyMMdd") : ""),
+                                   ANNEE = "du " + (pai.DatePaiement.HasValue ? pai.DatePaiement.GetValueOrDefault().ToString("yyyyMMdd") : ""),
                                    ANNEE_BUDGET = pfiOpt.AnneeFiscale != null ? pfiOpt.AnneeFiscale.ToString() : "",
                                    NumVirement = pai.ReferencePaiement,
                                    DateRemboursement = pai.DatePaiement,
@@ -858,8 +858,8 @@ namespace EDIImportSOR.Infrastructure.Services
                                where (dossier.IdTypeDossier == 2 || dossier.IdTypeDossier == 7)
                                 // && dossier.IdSource == 38
                                && new List<int?> { 231, 261, 413, 411 }.Contains(envOpt.IdTypeEnveloppe)
-                              && pai.DatePaiement.HasValue && pai.DatePaiement.Value.Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/
-                               && pai.ReferencePaiement!=null && !pai.ReferencePaiement.Contains("OV")
+                              && pai.DatePaiement.HasValue && pai.DatePaiement.GetValueOrDefault().Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/
+                               && pai.ReferencePaiement != null && !(pai.ReferencePaiement ?? string.Empty).Contains("OV")
                                && sirenList.Contains(ent.Siren)
                                select new ATPExportDatEDI()
                                {
@@ -933,9 +933,9 @@ namespace EDIImportSOR.Infrastructure.Services
                                 join a in _contextSorAkto.AdhEtablissements on d8.IdAdhEtablissementDossier equals a.Id
                                 join a0 in _contextSorAkto.AdhEntreprises on a.IdEntreprise equals a0.Id
                                 where (d8.IdTypeDossier == 2 || d8.IdTypeDossier == 7)
-                                && d.DatePaiement.HasValue && d.DatePaiement.Value.Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/
+                                && d.DatePaiement.HasValue && d.DatePaiement.GetValueOrDefault().Date >= new DateTime(2026, 1, 1)/*DateTime.Now.Date.AddDays(-7)*/
                                 && d.ReferencePaiement != null
-                                && !d.ReferencePaiement.Contains("OV")                               
+                                && !(d.ReferencePaiement ?? string.Empty).Contains("OV")
                                 select  new
                                 {
                                     d8.IdExterne,
@@ -1035,7 +1035,7 @@ namespace EDIImportSOR.Infrastructure.Services
 
                 var stagiaireMap = _contextEdiImport.EdiDossiers
                     .Include(x => x.EdiStagiaires)
-                    .Where(x => validTypeDossiers.Contains(x.TypeDossier))
+                    .Where(x => x.TypeDossier != null && validTypeDossiers.Contains(x.TypeDossier))
                     .SelectMany(d => d.EdiStagiaires, (dossier, stagiaire) => new
                     {
                         dossier.CodeDossierSor,
@@ -1069,7 +1069,13 @@ namespace EDIImportSOR.Infrastructure.Services
             try
             {
                 // Initialisation du répertoire local de travail
-                string xmlExportPathTmp = _config.GetValue<string>("CheminReseau:CheminFichiersXMLExportSignature");
+                string? configuredExportPath = _config.GetValue<string>("CheminReseau:CheminFichiersXMLExportSignature");
+                if (string.IsNullOrWhiteSpace(configuredExportPath))
+                {
+                    throw new InvalidOperationException("CheminReseau:CheminFichiersXMLExportSignature est obligatoire.");
+                }
+
+                string xmlExportPathTmp = configuredExportPath;
                 if (!Directory.Exists(xmlExportPathTmp))
                     Directory.CreateDirectory(xmlExportPathTmp);
                 //else
@@ -1109,16 +1115,22 @@ namespace EDIImportSOR.Infrastructure.Services
             }
         }
         private void GenererExportXML
-            (List<EdiDossierExport> modeleExports, string? cheminRep, string typeFichier)
+            (List<EdiDossierExport> modeleExports, string? cheminRep, string? typeFichier)
         {
             string msCheminCompletFicherCree = "", sMessage = "";
             bool exportreussi;
 
             try
             {
+                if (string.IsNullOrWhiteSpace(cheminRep) || string.IsNullOrWhiteSpace(typeFichier))
+                {
+                    _logService.WriteLog("Chemin SFTP ou type de fichier absent pour l'export XML.");
+                    return;
+                }
+
                 if (modeleExports.Any())
                 {
-                    XmlElement Contenus = null;
+                    XmlElement? Contenus = null;
                     XmlDocument XdocOutput = new XmlDocument();
                     string sDateTmp = DateTime.Now.Year.ToString()
                                        + ((DateTime.Now.Month < 10) ? ("0" + DateTime.Now.Month.ToString()) : DateTime.Now.Month.ToString())
@@ -1127,12 +1139,20 @@ namespace EDIImportSOR.Infrastructure.Services
                                        + ((DateTime.Now.Minute < 10) ? ("0" + DateTime.Now.Minute.ToString()) : DateTime.Now.Minute.ToString());
                     //création de l'XML
                     string sFileName = "SIGNATURE_" + modeleExports.First().Siren + "_" + sDateTmp + ".XML";
-                    if (!_xmlFileService.CreateXmlReturnFTP(XdocOutput, ref Contenus, sFileName, ref cheminRep, ref msCheminCompletFicherCree))
+                    if (!_xmlFileService.CreateXmlReturnFTP(XdocOutput, ref Contenus, sFileName, ref cheminRep, ref msCheminCompletFicherCree)
+                        || Contenus is null)
                     {
                         _logService.WriteLog("Problème à la création du fichier XML retour");
+                        return;
                     }
                     foreach (var export in modeleExports)
                     {
+                        if (export.TypeDossier is null)
+                        {
+                            _logService.WriteLog("Type de dossier absent pour un élément de l'export XML.");
+                            return;
+                        }
+
                         if (export.TypeDossier.Contains("Atp"))
                         {
                             if (!_xmlDocumentFactory.PopulateProExportXml(XdocOutput, Contenus, export, sMessage))
@@ -1157,6 +1177,11 @@ namespace EDIImportSOR.Infrastructure.Services
                     }
                     Console.WriteLine("- " + msCheminCompletFicherCree + " traité avec succès");
 
+                    if (string.IsNullOrWhiteSpace(cheminRep))
+                    {
+                        _logService.WriteLog("Le répertoire distant du fichier généré est manquant");
+                        return;
+                    }
                     if (typeFichier == TypeFichierEnum.ZIP.ToString())
                         exportreussi = _sftpTransferService.UploadZipFile(msCheminCompletFicherCree, cheminRep);
                     else
@@ -1189,10 +1214,16 @@ namespace EDIImportSOR.Infrastructure.Services
 
         }
 
-        private void GenererExportDAT(List<DossierExportDatEDI> modeleExports, string cheminSftp)
+        private void GenererExportDAT(List<DossierExportDatEDI> modeleExports, string? cheminSftp)
         {
             try
             {
+                if (string.IsNullOrWhiteSpace(cheminSftp))
+                {
+                    _logService.WriteLog("Chemin SFTP absent pour l'export DAT.");
+                    return;
+                }
+
                 if (modeleExports.Any())
                 {                   
                     string cheminLocal = _config.GetValue<string>("CheminReseau:CheminFichiersExport") + "\\" + _config.GetValue<string>("CheminReseau:cheminRepRetourFTP");
@@ -1426,12 +1457,18 @@ namespace EDIImportSOR.Infrastructure.Services
                 return false;
             }
         }
-        private bool GenererExportAtpDAT(List<ATPExportDatEDI> modeleExports, string cheminFtp)
+        private bool GenererExportAtpDAT(List<ATPExportDatEDI> modeleExports, string? cheminFtp)
         {
             string ligne;
             bool exportreussi;
             try
             {
+                if (string.IsNullOrWhiteSpace(cheminFtp))
+                {
+                    _logService.WriteLog("Chemin SFTP absent pour l'export ATP DAT.");
+                    return false;
+                }
+
                 if (modeleExports.Any())
                 {
                     string cheminLocal = _config.GetValue<string>("CheminReseau:CheminFichiersExport") + "\\" + _config.GetValue<string>("CheminReseau:cheminRepRetourFTP");
@@ -1445,13 +1482,13 @@ namespace EDIImportSOR.Infrastructure.Services
                     Dictionary<string, int> dateCounter = new Dictionary<string, int>();
                     // Regrouper par date de remboursement pour détecter les doublons
                     var groupsByDate = groupsByVirement
-                        .GroupBy(g => g.Key.DateRemboursement.Value)
+                        .GroupBy(g => g.Key.DateRemboursement.GetValueOrDefault())
                         .ToDictionary(g => g.Key, g => g.ToList());
 
 
                     foreach (var group in groupsByVirement)
                     {
-                        DateTime dateRemb = group.Key.DateRemboursement.HasValue ? group.Key.DateRemboursement.Value : DateTime.Now;
+                        DateTime dateRemb = group.Key.DateRemboursement.GetValueOrDefault(DateTime.Now);
                         string dateString = dateRemb.ToString("yyyyMMdd");
 
                         // Track and increment counter for this date

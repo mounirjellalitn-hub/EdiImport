@@ -24,9 +24,9 @@ public sealed class XmlExportFileService : IXmlExportFileService
 
     public bool CreateXmlReturnFTP(
         XmlDocument document,
-        ref XmlElement contenus,
+        ref XmlElement? contenus,
         string fileName,
-        ref string generatedFilePath,
+        ref string? generatedFilePath,
         ref string completeFilePath)
     {
         try
@@ -39,6 +39,11 @@ public sealed class XmlExportFileService : IXmlExportFileService
             if (!_documentFactory.CreerXML(document, fileName, ref completeFilePath, ref contenus))
             {
                 _logService.WriteLog($"Erreur sur CreateXmlReturnFTP à l'appel de CreerXML (fichier {fileName})");
+                return false;
+            }
+            if (contenus is null)
+            {
+                _logService.WriteLog($"Erreur sur CreateXmlReturnFTP : document XML sans élément racine pour {fileName}.");
                 return false;
             }
         }

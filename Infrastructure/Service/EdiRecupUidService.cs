@@ -48,6 +48,11 @@ public sealed class EdiRecupUidService : IEdiRecupUidService
 
         try
         {
+            if (ediDossier.UidCode is null)
+            {
+                throw new InvalidOperationException("Le code UID du dossier est absent.");
+            }
+
             var retour = _messageApiClient
                 .CallAsync(ediDossier.UidCode, MessageApiEndpoint.Status, MessageApiMethod.Get)
                 .GetAwaiter().GetResult();
@@ -103,6 +108,12 @@ public sealed class EdiRecupUidService : IEdiRecupUidService
             foreach (var groupe in groupesParFichier)
             {
                 var dossierEdiFich = groupe.Key;
+                if (dossierEdiFich is null)
+                {
+                    _logService.WriteLog("Nom de fichier absent pour un groupe de dossiers EDI.");
+                    return false;
+                }
+
                 var fileName = dossierEdiFich
                     .ToLowerInvariant()
                     .Replace(".xml", ".log")
@@ -117,7 +128,12 @@ public sealed class EdiRecupUidService : IEdiRecupUidService
 
                 var xdocOutput = new XmlDocument();
                 xdocOutput.Load(nomFichierComplet);
-                var contenu = xdocOutput.DocumentElement!;
+                var contenu = xdocOutput.DocumentElement;
+                if (contenu is null)
+                {
+                    _logService.WriteLog($"Document XML sans élément racine : {nomFichierComplet}");
+                    return false;
+                }
                 var xmlModifie = false;
                 var groupHasAnomaly = false;
 
@@ -165,11 +181,17 @@ public sealed class EdiRecupUidService : IEdiRecupUidService
 
                     foreach (var stagiaire in ediDossier.EdiStagiaires)
                     {
+                        if (ediDossier.TypeDossier is null)
+                        {
+                            _logService.WriteLog($"Type de dossier absent pour {ediDossier.RefDossierEtt}.");
+                            return false;
+                        }
+
                         if (!_xmlImportDocumentFactory.AlimenterXML(
                             ref xdocOutput,
                             ref contenu,
-                            ediDossier.RefDossierEtt,
-                            stagiaire.RefStagiaireEtt,
+                            ediDossier.RefDossierEtt ?? string.Empty,
+                            stagiaire.RefStagiaireEtt ?? string.Empty,
                             ediDossier.CodeDossierSor,
                             sMessageErr,
                             ediDossier.TypeDossier))

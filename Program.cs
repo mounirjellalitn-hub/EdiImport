@@ -1,17 +1,10 @@
 
-using EDIImportSOR.Core.Interfaces;
-using EDIImportSOR.Infrastructure.Consumers;
-using EDIImportSOR.Infrastructure.Persistence;
 using EDIImportSOR.Infrastructure;
-using EDIImportSOR.Infrastructure.Services;
-using EDIImportSOR.Model.Contexts.EdiImport;
-using EDIImportSOR.Model.Contexts.Referentiel;
-using EDIImportSOR.Model.Contexts.SorAkto;
+using EDIImportSOR.Infrastructure.Startup;
+using EDIImportSOR.Core.Interfaces;
 using Hangfire;
 using Hangfire.SqlServer;
-using Microsoft.EntityFrameworkCore;
 using System;
-using EDIImportSOR.Infrastructure.Startup;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,32 +16,7 @@ if (builder.Environment.IsDevelopment())
         .AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true);
 }
 
-// Register services
-builder.Services.AddSingleton<ILogService, LogService>();
-builder.Services.AddHttpClient<IMessageApiClient, MessageApiClient>();
-builder.Services.AddScoped<IMessageApiCallLogger, EfMessageApiCallLogger>();
-
-
-builder.Services.AddSingleton<SftpConnectionInfoProvider>();
-builder.Services.AddSingleton<ISftpTransferService, SftpTransferService>();
-builder.Services.AddSingleton<ISftpFileOperations, SftpFileOperations>();
-builder.Services.AddSingleton<IFileArchiveService, FileArchiveService>();
-builder.Services.AddSingleton<ITextEncodingService, TextEncodingService>();
-builder.Services.AddSingleton<IXmlPathsProvider, XmlPathsProvider>();
-builder.Services.AddSingleton<IXmlDocumentBuilder, XmlDocumentBuilder>();
-builder.Services.AddSingleton<IXmlStreamValidator, XmlStreamValidator>();
-
-builder.Services.AddSingleton<IBusinessCalendarService, BusinessCalendarService>();
-builder.Services.AddScoped<IXmlImportDocumentFactory, XmlImportDocumentFactory>();
-builder.Services.AddSingleton<IXmlImportValidationService, XmlImportValidationService>();
-builder.Services.AddSingleton<IXmlImportFileArchivingService, XmlImportFileArchivingService>();
-builder.Services.AddSingleton<IXmlExportDocumentFactory, XmlExportDocumentFactory>();
-builder.Services.AddSingleton<IXmlExportFileService, XmlExportFileService>();
-builder.Services.AddSingleton<ISftpSessionFactory, SftpSessionFactory>();
-builder.Services.AddScoped<IEdiEnvoiDossiersOrchestrator, EdiEnvoiDossiersOrchestrator>();
-builder.Services.AddScoped<IEdiRecupUidService, EdiRecupUidService>();
-builder.Services.AddScoped<IEdiExportOrchestrator, EdiExportOrchestrator>();
-builder.Services.AddScoped<IEdiImportService, EdiImportService>();
+builder.Services.AddEdiImportServices(builder.Configuration);
 
 var environment = Environment.GetEnvironmentVariable("NETCORE_ENVIRONMENT") ?? "Development";
 builder.Configuration
@@ -58,14 +26,6 @@ builder.Configuration
     .AddJsonFile($"appsettings.{environment}.local.json", optional: true, reloadOnChange: true) // Fichier local ignoré par Git
     .AddEnvironmentVariables()
     .Build();
-
-// Register DbContexts
-builder.Services.AddDbContext<ImportEdiContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("dbImportEDI")));
-builder.Services.AddDbContext<ContextSorBackOffice>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("dbSorAkto")));
-builder.Services.AddDbContext<ReferentielContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("dbReferentiel")));
 
 // Hangfire configuration (uses a dedicated connection string "Hangfire" below)
 builder.Services.AddHangfire(configuration => configuration

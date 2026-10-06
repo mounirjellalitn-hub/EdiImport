@@ -57,6 +57,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="tests/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="EdiImport.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <None Include="C:\EDIImportSOR\EDIImportSOR\.editorconfig" />
   </ItemGroup>
 

@@ -30,7 +30,7 @@ public sealed class XmlImportDocumentFactory : IXmlImportDocumentFactory
 
     public bool CreateXmlReturn(
         XmlDocument document,
-        ref XmlElement contenus,
+        ref XmlElement? contenus,
         string fileName,
         ref string generatedFilePath,
         string cheminRelatif,
@@ -44,6 +44,11 @@ public sealed class XmlImportDocumentFactory : IXmlImportDocumentFactory
             if (!_fileArchiveService.CreateFinalDirectory(cheminInitial, out _generatedFilesDirectory, archiver))
             {
                 _logService.WriteLog("Erreur sur CreateXmlReturn à l'appel de IFileArchiveService.CreateFinalDirectory");
+                return false;
+            }
+            if (contenus is null)
+            {
+                _logService.WriteLog("Erreur sur CreateXmlReturn : document XML sans élément racine.");
                 return false;
             }
 
@@ -62,7 +67,7 @@ public sealed class XmlImportDocumentFactory : IXmlImportDocumentFactory
         }
     }
 
-    public bool CreerXML(XmlDocument document, string titre, ref string generatedFilePath, ref XmlElement contenus, string? extensionFichierRetour = null)
+    public bool CreerXML(XmlDocument document, string titre, ref string generatedFilePath, ref XmlElement? contenus, string? extensionFichierRetour = null)
     {
         try
         {

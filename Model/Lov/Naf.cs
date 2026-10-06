@@ -6,7 +6,7 @@ namespace EDIImportSOR.Model.Lov;
 public partial class Naf
 {
     private static readonly Regex _regex = NafRegex();
-    public string Code { get; private set; }
+    public string? Code { get; private set; }
     public string? Intitule { get; private set; }
 
     [JsonConstructor]
@@ -29,4 +29,3 @@ public partial class Naf
     [GeneratedRegex(@"^\d{4}[a-zA-Z]$")]
     public static partial Regex NafRegex();
 }
-
