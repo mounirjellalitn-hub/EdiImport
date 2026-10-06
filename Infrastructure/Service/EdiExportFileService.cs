@@ -18,7 +18,7 @@ namespace EDIImportSOR.Infrastructure.Services
         private readonly IXmlExportFileService _xmlFileService;
         private readonly ITextEncodingService _textEncodingService;
         private readonly IFileArchiveService _fileArchiveService;
-        private readonly ISftpTransferService _sftpTransferService;
+        private readonly ISftpService _sftpService;
         private readonly ILogService _logService;
         private readonly ImportEdiContext _contextEdiImport;
 
@@ -28,7 +28,7 @@ namespace EDIImportSOR.Infrastructure.Services
             IXmlExportFileService xmlFileService,
             ITextEncodingService textEncodingService,
             IFileArchiveService fileArchiveService,
-            ISftpTransferService sftpTransferService,
+            ISftpService sftpService,
             ILogService logService,
             ImportEdiContext contextEdiImport)
         {
@@ -37,7 +37,7 @@ namespace EDIImportSOR.Infrastructure.Services
             _xmlFileService = xmlFileService;
             _textEncodingService = textEncodingService;
             _fileArchiveService = fileArchiveService;
-            _sftpTransferService = sftpTransferService;
+            _sftpService = sftpService;
             _logService = logService;
             _contextEdiImport = contextEdiImport;
         }
@@ -161,9 +161,9 @@ namespace EDIImportSOR.Infrastructure.Services
                         return;
                     }
                     if (typeFichier == TypeFichierEnum.ZIP.ToString())
-                        exportreussi = _sftpTransferService.UploadZipFile(msCheminCompletFicherCree, cheminRep);
+                        exportreussi = _sftpService.UploadZipFile(msCheminCompletFicherCree, cheminRep);
                     else
-                        exportreussi = _sftpTransferService.UploadFile(msCheminCompletFicherCree, cheminRep);
+                        exportreussi = _sftpService.UploadFile(msCheminCompletFicherCree, cheminRep);
                     if (exportreussi)
                     {
                         foreach (var modeleExport in modeleExports)
@@ -301,7 +301,7 @@ namespace EDIImportSOR.Infrastructure.Services
                         //return false;
                     }
 
-                    exportreussi = _sftpTransferService.UploadFile(fileName, cheminFtp);
+                    exportreussi = _sftpService.UploadFile(fileName, cheminFtp);
 
                     if (exportreussi)
                     {
@@ -405,7 +405,7 @@ namespace EDIImportSOR.Infrastructure.Services
                         //return false;
                     }
 
-                    exportreussi = _sftpTransferService.UploadFile(fileName, cheminFtp);
+                    exportreussi = _sftpService.UploadFile(fileName, cheminFtp);
 
                     if (exportreussi)
                     {
@@ -515,7 +515,7 @@ namespace EDIImportSOR.Infrastructure.Services
                             //return false;
                         }
 
-                        exportreussi = _sftpTransferService.UploadFile(fileName, cheminFtp);
+                        exportreussi = _sftpService.UploadFile(fileName, cheminFtp);
 
                         if (exportreussi)
                         {

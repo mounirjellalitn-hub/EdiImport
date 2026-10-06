@@ -34,8 +34,7 @@ namespace EDIImportSOR.Infrastructure.Services
         private readonly IXmlImportValidationService _xmlValidationService;
         private readonly IXmlImportFileArchivingService _xmlArchivingService;
         private readonly IBusinessCalendarService _businessCalendarService;
-        private readonly ISftpSessionFactory _sftpSessionFactory;
-        private readonly ISftpTransferService _sftpTransferService;
+        private readonly ISftpService _sftpService;
         private readonly ILogService _logService;
         private readonly IFileArchiveService _fileArchiveService;
         private readonly IEdiAfImportService _afImportService;
@@ -54,8 +53,7 @@ namespace EDIImportSOR.Infrastructure.Services
             IXmlImportValidationService xmlValidationService,
             IXmlImportFileArchivingService xmlArchivingService,
             IBusinessCalendarService businessCalendarService,
-            ISftpSessionFactory sftpSessionFactory,
-            ISftpTransferService sftpTransferService,
+            ISftpService sftpService,
             ILogService logService,
             IFileArchiveService fileArchiveService,
             IEdiAfImportService afImportService,
@@ -70,8 +68,7 @@ namespace EDIImportSOR.Infrastructure.Services
             _xmlValidationService = xmlValidationService;
             _xmlArchivingService = xmlArchivingService;
             _businessCalendarService = businessCalendarService;
-            _sftpSessionFactory = sftpSessionFactory;
-            _sftpTransferService = sftpTransferService;
+            _sftpService = sftpService;
             _logService = logService;
             _fileArchiveService = fileArchiveService;
             _afImportService = afImportService;
@@ -86,7 +83,7 @@ namespace EDIImportSOR.Infrastructure.Services
         /// </summary>
         public bool ImportEDIFichiersXML(NomEtapeEnum nomEtape)
         {
-            var sftp = _sftpSessionFactory.CreateSession();
+            var sftp = _sftpService.CreateSession();
             _sftpSession = sftp;
             try
             {
@@ -374,7 +371,17 @@ namespace EDIImportSOR.Infrastructure.Services
             finally
             {
                 _sftpSession = null;
-                sftp.Dispose();
+                try
+                {
+                    if (sftp.IsConnected)
+                    {
+                        sftp.Disconnect();
+                    }
+                }
+                finally
+                {
+                    sftp.Dispose();
+                }
             }
             return true;
 
@@ -450,7 +457,7 @@ namespace EDIImportSOR.Infrastructure.Services
                             _logService.WriteLog("Erreur à l'ajout dans le fichier XML");
                         }
                         XdocOutput.Save(msFichierGenere);
-                        _sftpTransferService.UploadFile(msFichierGenere, sCheminFTP);
+                        _sftpService.UploadFile(msFichierGenere, sCheminFTP);
                         /* Gestion du fichier lu */
                         // Archivage du fichier lu
                         LireXml.Close();

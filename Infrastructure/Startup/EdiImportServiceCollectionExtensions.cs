@@ -23,9 +23,7 @@ public static class EdiImportServiceCollectionExtensions
         services.AddHttpClient<IMessageApiClient, MessageApiClient>();
         services.AddScoped<IMessageApiCallLogger, EfMessageApiCallLogger>();
 
-        services.AddSingleton<SftpConnectionInfoProvider>();
-        services.AddSingleton<ISftpTransferService, SftpTransferService>();
-        services.AddSingleton<ISftpFileOperations, SftpFileOperations>();
+        services.AddSingleton<ISftpService, SftpService>();
         services.AddSingleton<IFileArchiveService, FileArchiveService>();
         services.AddSingleton<ITextEncodingService, TextEncodingService>();
         services.AddSingleton<IXmlPathsProvider, XmlPathsProvider>();
@@ -38,7 +36,6 @@ public static class EdiImportServiceCollectionExtensions
         services.AddSingleton<IXmlImportFileArchivingService, XmlImportFileArchivingService>();
         services.AddSingleton<IXmlExportDocumentFactory, XmlExportDocumentFactory>();
         services.AddSingleton<IXmlExportFileService, XmlExportFileService>();
-        services.AddSingleton<ISftpSessionFactory, SftpSessionFactory>();
         services.AddScoped<IEdiImportFileService, EdiImportFileService>();
         services.AddScoped<IEdiEnvoiDossiersOrchestrator, EdiEnvoiDossiersOrchestrator>();
         services.AddScoped<IEdiSalarieXmlMapper, EdiSalarieXmlMapper>();

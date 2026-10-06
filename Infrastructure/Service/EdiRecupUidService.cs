@@ -20,7 +20,7 @@ public sealed class EdiRecupUidService : IEdiRecupUidService
     private readonly ImportEdiContext _contextImportEdi;
     private readonly ContextSorBackOffice _contextSorBackOffice;
     private readonly IXmlImportDocumentFactory _xmlImportDocumentFactory;
-    private readonly ISftpTransferService _sftpTransferService;
+    private readonly ISftpService _sftpService;
     private readonly IMessageApiClient _messageApiClient;
     private readonly ILogService _logService;
 
@@ -29,7 +29,7 @@ public sealed class EdiRecupUidService : IEdiRecupUidService
         ImportEdiContext contextImportEdi,
         ContextSorBackOffice contextSorBackOffice,
         IXmlImportDocumentFactory xmlImportDocumentFactory,
-        ISftpTransferService sftpTransferService,
+        ISftpService sftpService,
         IMessageApiClient messageApiClient,
         ILogService logService)
     {
@@ -37,7 +37,7 @@ public sealed class EdiRecupUidService : IEdiRecupUidService
         _contextImportEdi = contextImportEdi;
         _contextSorBackOffice = contextSorBackOffice;
         _xmlImportDocumentFactory = xmlImportDocumentFactory;
-        _sftpTransferService = sftpTransferService;
+        _sftpService = sftpService;
         _messageApiClient = messageApiClient;
         _logService = logService;
     }
@@ -221,7 +221,7 @@ public sealed class EdiRecupUidService : IEdiRecupUidService
                     continue;
                 }
 
-                var uploadOk = _sftpTransferService.UploadFile(nomFichierComplet, dossierEdiFich);
+                var uploadOk = _sftpService.UploadFile(nomFichierComplet, dossierEdiFich);
 
                 logFichier?.LogEdiImportEtapes.Add(new LogEdiImportEtape
                 {

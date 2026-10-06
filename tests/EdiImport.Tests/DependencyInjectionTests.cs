@@ -20,6 +20,8 @@ public sealed class DependencyInjectionTests
         using var provider = CreateServiceProvider();
 
         using var firstScope = provider.CreateScope();
+        var sftpService = firstScope.ServiceProvider.GetRequiredService<ISftpService>();
+        Assert.IsType<SftpService>(sftpService);
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiImportFileService>());
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiEnvoiDossiersOrchestrator>());
         Assert.NotNull(firstScope.ServiceProvider.GetRequiredService<IEdiSalarieXmlMapper>());
@@ -35,6 +37,7 @@ public sealed class DependencyInjectionTests
         var firstContext = firstScope.ServiceProvider.GetRequiredService<ImportEdiContext>();
 
         using var secondScope = provider.CreateScope();
+        Assert.Same(sftpService, secondScope.ServiceProvider.GetRequiredService<ISftpService>());
         var secondContext = secondScope.ServiceProvider.GetRequiredService<ImportEdiContext>();
 
         Assert.NotSame(firstContext, secondContext);
