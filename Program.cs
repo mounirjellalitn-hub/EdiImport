@@ -39,16 +39,16 @@ builder.Services.AddSingleton<IXmlDocumentBuilder, XmlDocumentBuilder>();
 builder.Services.AddSingleton<IXmlStreamValidator, XmlStreamValidator>();
 
 builder.Services.AddSingleton<IBusinessCalendarService, BusinessCalendarService>();
-builder.Services.AddSingleton<IXmlImportDocumentFactory, XmlImportDocumentFactory>();
+builder.Services.AddScoped<IXmlImportDocumentFactory, XmlImportDocumentFactory>();
 builder.Services.AddSingleton<IXmlImportValidationService, XmlImportValidationService>();
 builder.Services.AddSingleton<IXmlImportFileArchivingService, XmlImportFileArchivingService>();
 builder.Services.AddSingleton<IXmlExportDocumentFactory, XmlExportDocumentFactory>();
 builder.Services.AddSingleton<IXmlExportFileService, XmlExportFileService>();
 builder.Services.AddSingleton<ISftpSessionFactory, SftpSessionFactory>();
-builder.Services.AddTransient<IEdiEnvoiDossiersOrchestrator, EdiEnvoiDossiersOrchestrator>();
-builder.Services.AddTransient<IEdiRecupUidService, EdiRecupUidService>();
-builder.Services.AddTransient<IEdiExportOrchestrator, EdiExportOrchestrator>();
-builder.Services.AddTransient<IEdiImportService, EdiImportService>();
+builder.Services.AddScoped<IEdiEnvoiDossiersOrchestrator, EdiEnvoiDossiersOrchestrator>();
+builder.Services.AddScoped<IEdiRecupUidService, EdiRecupUidService>();
+builder.Services.AddScoped<IEdiExportOrchestrator, EdiExportOrchestrator>();
+builder.Services.AddScoped<IEdiImportService, EdiImportService>();
 
 var environment = Environment.GetEnvironmentVariable("NETCORE_ENVIRONMENT") ?? "Development";
 builder.Configuration

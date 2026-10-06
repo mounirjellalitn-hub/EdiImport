@@ -29,7 +29,7 @@ public sealed class EdiImportService : IEdiImportService
     {
         _envoiService.ImportEDIFichiersXML(NomEtapeEnum.ImportDossier);
 
-        _backgroundJobs.Schedule<EdiImportService>(
+        _backgroundJobs.Schedule<IEdiImportService>(
             x => x.RunSecondThenScheduleThird(),
             TimeSpan.FromMinutes(0));
     }
@@ -39,7 +39,7 @@ public sealed class EdiImportService : IEdiImportService
     {
         _envoiService.ImportEDIFichiersXML(NomEtapeEnum.ImportDR);
 
-        _backgroundJobs.Schedule<EdiImportService>(
+        _backgroundJobs.Schedule<IEdiImportService>(
             x => x.RunThird(),
             TimeSpan.FromMinutes(0));
     }

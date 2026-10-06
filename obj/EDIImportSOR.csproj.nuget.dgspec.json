@@ -46,6 +46,18 @@
           "framework": "net9.0",
           "targetAlias": "net9.0",
           "dependencies": {
+            "Azure.Extensions.AspNetCore.Configuration.Secrets": {
+              "target": "Package",
+              "version": "[1.5.2, )"
+            },
+            "Azure.Identity": {
+              "target": "Package",
+              "version": "[1.21.0, )"
+            },
+            "Azure.Security.KeyVault.Secrets": {
+              "target": "Package",
+              "version": "[4.11.2, )"
+            },
             "Hangfire.AspNetCore": {
               "target": "Package",
               "version": "[1.8.24, )"
@@ -116,7 +128,7 @@
             },
             "Microsoft.Identity.Client": {
               "target": "Package",
-              "version": "[4.76.0, )"
+              "version": "[4.84.2, )"
             },
             "Microsoft.NETCore.App": {
               "target": "Package",

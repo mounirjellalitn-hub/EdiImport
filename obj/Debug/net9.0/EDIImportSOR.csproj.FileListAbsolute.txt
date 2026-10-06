@@ -141,3 +141,7 @@
 /home/runner/work/EdiImport/EdiImport/obj/Debug/net9.0/EDIImportSOR.pdb
 /home/runner/work/EdiImport/EdiImport/obj/Debug/net9.0/EDIImportSOR.genruntimeconfig.cache
 /home/runner/work/EdiImport/EdiImport/obj/Debug/net9.0/ref/EDIImportSOR.dll
+/home/runner/work/EdiImport/EdiImport/bin/Debug/net9.0/Azure.Extensions.AspNetCore.Configuration.Secrets.dll
+/home/runner/work/EdiImport/EdiImport/bin/Debug/net9.0/Azure.Security.KeyVault.Secrets.dll
+/home/runner/work/EdiImport/EdiImport/bin/Debug/net9.0/System.ClientModel.dll
+/home/runner/work/EdiImport/EdiImport/bin/Debug/net9.0/System.Net.ServerSentEvents.dll
