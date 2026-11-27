@@ -1,54 +1,43 @@
-﻿
-using EDIImportSOR.Consumer;
+﻿using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Infrastructure;
-using EDIImportSOR.Model.Contexts.EdiImport;
-using EDIImportSOR.Model.Contexts.Referentiel;
-using EDIImportSOR.Model.Contexts.SorAkto;
-using EDIImportSOR.Service;
-using EDIImportSOR.Services;
+using EDIImportSOR.Infrastructure.Startup;
 using Hangfire;
 using Hangfire.SqlServer;
-using Microsoft.EntityFrameworkCore;
-using System;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = Host.CreateApplicationBuilder(args);
 
-// Register services
-builder.Services.AddSingleton<HttpClient>();
-builder.Services.AddSingleton<ILogService, LogService>();
-builder.Services.AddSingleton<IUtilsService, UtilsService>();
-builder.Services.AddSingleton<IXmlImportService, XmlImportService>();
-builder.Services.AddSingleton<IXmlExportService, XmlExportService>();
-builder.Services.AddSingleton<ISftpClientFactory, SftpClientFactory>();
-builder.Services.AddTransient<IConsumerMessageAPI, ConsumerMessageAPI>();
-builder.Services.AddTransient<IEDIImportEnvoiDossiersService, EDIImportEnvoiDossiersService>();
-builder.Services.AddTransient<IEDIImportRecupUidService, EDIImportRecupUidService>();
-builder.Services.AddTransient<IEDIExportSignatureService, EDIExportSignatureService>();
-builder.Services.AddTransient<IEDIImportService, EDIImportService>();
+// Permet l'exécution comme Service Windows en production
+builder.Services.AddWindowsService();
 
-var environment = Environment.GetEnvironmentVariable("NETCORE_ENVIRONMENT") ?? "Development";
+// Chargement de la configuration avant la lecture des chaînes de connexion et secrets
+var environment = builder.Environment.EnvironmentName;
+var basePath = AppContext.BaseDirectory;
+
 builder.Configuration
-    .SetBasePath(Directory.GetCurrentDirectory())
+    .SetBasePath(basePath)
     .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
-    .AddJsonFile($"appsettings.{environment}.json", optional: true, reloadOnChange: true)
-    .AddJsonFile($"appsettings.{environment}.local.json", optional: true, reloadOnChange: true) // Fichier local ignoré par Git
-    .AddEnvironmentVariables()
-    .Build();
+    .AddJsonFile("appsettings.local.json", optional: true, reloadOnChange: true)
+    .AddJsonFile($"appsettings.{environment}.local.json", optional: true, reloadOnChange: true)
+    .AddEnvironmentVariables();
 
-// Register DbContexts
-builder.Services.AddDbContext<ImportEdiContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("dbImportEDI")));
-builder.Services.AddDbContext<ContextSorBackOffice>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("dbSorAkto")));
-builder.Services.AddDbContext<ReferentielContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("dbReferentiel")));
+// Chargement des secrets Azure Key Vault selon l'environnement et le certificat
+var kvResult = builder.AddOrgKeyVault();
 
-// Hangfire configuration (uses a dedicated connection string "Hangfire" below)
+// Enregistrement des services métier de l'application
+builder.Services.AddEdiImportServices(builder.Configuration);
+
+// Configuration Hangfire avec stockage SQL Server
+var connectionString = builder.Configuration.GetConnectionString("dbImportEDI")
+    ?? throw new InvalidOperationException("La chaîne de connexion 'ConnectionStrings:dbImportEDI' est introuvable ou vide.");
+
 builder.Services.AddHangfire(configuration => configuration
     .SetDataCompatibilityLevel(CompatibilityLevel.Version_170)
     .UseSimpleAssemblyNameTypeSerializer()
     .UseRecommendedSerializerSettings()
-    .UseSqlServerStorage(builder.Configuration.GetConnectionString("dbImportEDI"), new SqlServerStorageOptions
+    .UseSqlServerStorage(connectionString, new SqlServerStorageOptions
     {
         CommandBatchMaxTimeout = TimeSpan.FromMinutes(5),
         SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
@@ -58,27 +47,65 @@ builder.Services.AddHangfire(configuration => configuration
     }));
 
 builder.Services.AddHangfireServer();
-var app = builder.Build();
 
-app.UseRouting();
-app.UseHangfireDashboard("/hangfire");
+using var host = builder.Build();
 
+if (args.Contains("--retour-log", StringComparer.OrdinalIgnoreCase))
+{
+    var client = host.Services.GetRequiredService<IBackgroundJobClient>();
+    var jobId = client.Enqueue<IEdiRecupUidService>(job => job.RecuperationResultatsEnvoiDR(true));
+    Console.WriteLine($"Job 'EDI Retour Log manuel' mis en file d'attente (id {jobId}).");
+    return;
+}
+if (args.Contains("--import-edi", StringComparer.OrdinalIgnoreCase))
+{
+    var client = host.Services.GetRequiredService<IBackgroundJobClient>();
+    var jobId = client.Enqueue<IEdiImportService>(job => job.RunFirstThenScheduleSecond());
+    Console.WriteLine($"Job 'EDI import lancement manuel (id {jobId}).");
+    return;
+}
+if (args.Contains("--analyse", StringComparer.OrdinalIgnoreCase))
+{
+    var client = host.Services.GetRequiredService<IBackgroundJobClient>();
+    var jobId = client.Enqueue<IEdiSuiviDossiersService>(job => job.AnalyserDossiersRestants());
+    Console.WriteLine($"Job 'EDI Analyse dossiers restants' mis en file d'attente (id {jobId}).");
+    return;
+}
+// Enregistrement des jobs récurrents via IRecurringJobManager (une fois le host construit)
+var recurringJobManager = host.Services.GetRequiredService<IRecurringJobManager>();
 
 var options = new RecurringJobOptions
 {
     TimeZone = TimeZoneInfo.Local
 };
-var hourImport = builder.Configuration.GetValue<int>("Schedule:HourImport") ;
+
+var hourImport = builder.Configuration.GetValue<int>("Schedule:HourImport");
 var minuteImport = builder.Configuration.GetValue<int>("Schedule:MinuteImport");
-var hourExport = builder.Configuration.GetValue<int>("Schedule:HourExport") ;
+var hourExport = builder.Configuration.GetValue<int>("Schedule:HourExport");
 var minuteExport = builder.Configuration.GetValue<int>("Schedule:MinuteExport");
-RecurringJob.AddOrUpdate<IEDIImportService>("EDI Import Dossiers", job => job.RunFirstThenScheduleSecond(), Cron.Daily(hourImport, minuteImport), options);
-RecurringJob.AddOrUpdate<IEDIImportRecupUidService>("EDI Retour Log manuel", job => job.RecuperationResultatsEnvoiDR(true), Cron.Never(), options);
-RecurringJob.AddOrUpdate<IEDIExportSignatureService>("EDI Export Signature", job => job.ExportEDIFichiers(), Cron.Daily(hourExport, minuteExport), options);
 
-app.MapGet("/", () => "Service Hangfire démarré. Dashboard: /hangfire");
-var url = builder.Configuration.GetValue<string>("applicationUrl") ?? "http://localhost:5000";
-await app.RunAsync(url);
+recurringJobManager.AddOrUpdate<IEdiImportService>(
+    "EDI Import Dossiers",
+    job => job.RunFirstThenScheduleSecond(),
+    Cron.Daily(hourImport, minuteImport),
+    options);
+
+recurringJobManager.AddOrUpdate<IEdiRecupUidService>(
+    "EDI Retour Log manuel",
+    job => job.RecuperationResultatsEnvoiDR(true),
+    Cron.Never(),
+    options);
+
+recurringJobManager.AddOrUpdate<IEdiExportOrchestrator>(
+    "EDI Export Signature",
+    job => job.ExportEDIFichiers(),
+    Cron.Daily(hourExport, minuteExport),
+    options);
+recurringJobManager.AddOrUpdate<IEdiSuiviDossiersService>(
+    "EDI Analyse dossiers restants",
+    job => job.AnalyserDossiersRestants(),
+    Cron.Never(),
+    options);
 
 
-
+await host.RunAsync();
