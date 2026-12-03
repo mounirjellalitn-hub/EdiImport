@@ -1,4 +1,4 @@
-﻿using EDIImportSOR.Core.Interfaces;
+using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Infrastructure;
 using EDIImportSOR.Infrastructure.Startup;
 using Hangfire;
@@ -21,6 +21,36 @@ builder.Configuration
     .AddEnvironmentVariables();
 
 var kvResult = builder.AddOrgKeyVault();
+
+// Les chemins CheminReseau sont configurés relativement à un seul répertoire racine.
+// On les résout ici pour que les services qui lisent directement IConfiguration
+// et ceux utilisant XmlPathsOptions obtiennent tous des chemins absolus.
+var cheminPrincipal = builder.Configuration["CheminReseau:CheminPrincipal"];
+if (string.IsNullOrWhiteSpace(cheminPrincipal))
+{
+    throw new InvalidOperationException("CheminReseau:CheminPrincipal est obligatoire.");
+}
+
+var cheminsRelatifs = new[]
+{
+    "CheminFichiersXMLExport",
+    "CheminFichiersXMLExportSignature",
+    "CheminFichiersXMLImport",
+    "CheminFichiersXMLArchive",
+    "CheminFichiersZip",
+    "CheminFichiersExport",
+    "CheminLog"
+};
+
+foreach (var nomChemin in cheminsRelatifs)
+{
+    var cle = $"CheminReseau:{nomChemin}";
+    var chemin = builder.Configuration[cle];
+    if (!string.IsNullOrWhiteSpace(chemin) && !Path.IsPathRooted(chemin))
+    {
+        builder.Configuration[cle] = Path.GetFullPath(Path.Combine(cheminPrincipal, chemin));
+    }
+}
 
 builder.Services.AddEdiImportServices(builder.Configuration);
 
