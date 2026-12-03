@@ -1,5 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -32,4 +30,6 @@ public partial class CheminSftp
     public string? CheminRetour { get; set; }
 
     public bool? IndActif { get; set; }
+
+    public virtual ICollection<LogEdiImportFichier> LogEdiImportFichiers { get; set; } = new List<LogEdiImportFichier>();
 }

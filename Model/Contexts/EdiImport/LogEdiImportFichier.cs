@@ -1,5 +1,3 @@
-﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
@@ -19,6 +17,11 @@ public partial class LogEdiImportFichier
     public DateTime? DateCreation { get; set; }
 
     public bool? IndFichierValide { get; set; }
+
+    public int? IdCheminSftp { get; set; }
+
+    [ForeignKey(nameof(IdCheminSftp))]
+    public virtual CheminSftp? IdCheminSftpNavigation { get; set; }
 
     public virtual ICollection<LogEdiImportEtape> LogEdiImportEtapes { get; set; } = new List<LogEdiImportEtape>();
 }
