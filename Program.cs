@@ -98,6 +98,9 @@ if (args.Contains("--analyse", StringComparer.OrdinalIgnoreCase))
     return;
 }
 
+// Sert les fichiers statiques de wwwroot (dont site.css) aux pages du site.
+app.UseStaticFiles();
+
 // --- Dashboard Hangfire : urlsite/hangfire ---
 app.UseHangfireDashboard("/hangfire", new DashboardOptions
 {
