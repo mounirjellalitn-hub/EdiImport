@@ -1,0 +1,12 @@
+using EDIImportSOR.Core.Models;
+
+namespace EDIImportSOR.Core.Interfaces;
+
+public interface IImportDashboardRepository
+{
+    Task<IReadOnlyList<StatistiqueImport>> GetFichiersParCheminAsync(
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<StatistiqueImport>> GetDossiersParTypeEtCheminAsync(
+        CancellationToken cancellationToken);
+}

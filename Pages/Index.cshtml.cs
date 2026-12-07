@@ -1,16 +1,16 @@
-using EDIImportSOR.Model.Contexts.EdiImport;
+using EDIImportSOR.Core.Interfaces;
+using EDIImportSOR.Core.Models;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 
 namespace EDIImportSOR.Pages;
 
 public sealed class IndexModel : PageModel
 {
-    private readonly ImportEdiContext _context;
+    private readonly IImportDashboardRepository _repository;
 
-    public IndexModel(ImportEdiContext context)
+    public IndexModel(IImportDashboardRepository repository)
     {
-        _context = context;
+        _repository = repository;
     }
 
     public int TotalFichiers { get; private set; }
@@ -20,36 +20,10 @@ public sealed class IndexModel : PageModel
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        FichiersParChemin = await (
-            from fichier in _context.LogEdiImportFichiers.AsNoTracking()
-            where fichier.IdCheminSftp.HasValue
-            join chemin in _context.CheminSftps.AsNoTracking()
-                on fichier.IdCheminSftp.Value equals chemin.Id
-            group fichier by new { chemin.Ett, chemin.CheminRepertoire } into groupe
-            orderby groupe.Key.CheminRepertoire
-            select new StatistiqueImport(
-                $"{groupe.Key.Ett ?? "Émetteur inconnu"} — {groupe.Key.CheminRepertoire ?? "Chemin non renseigné"}",
-                groupe.Count())
-        ).ToListAsync(cancellationToken);
-
-        DossiersParTypeEtChemin = await (
-            from dossier in _context.EdiDossiers.AsNoTracking()
-            where dossier.IdImportFichier.HasValue
-            join fichier in _context.LogEdiImportFichiers.AsNoTracking()
-                on dossier.IdImportFichier.Value equals fichier.Id
-            where fichier.IdCheminSftp.HasValue
-            join chemin in _context.CheminSftps.AsNoTracking()
-                on fichier.IdCheminSftp.Value equals chemin.Id
-            group dossier by new { dossier.TypeDossier, chemin.Ett, chemin.CheminRepertoire } into groupe
-            orderby groupe.Key.TypeDossier, groupe.Key.CheminRepertoire
-            select new StatistiqueImport(
-                $"{groupe.Key.TypeDossier ?? "Type non renseigné"} · {groupe.Key.Ett ?? "Émetteur inconnu"} — {groupe.Key.CheminRepertoire ?? "Chemin non renseigné"}",
-                groupe.Count())
-        ).ToListAsync(cancellationToken);
+        FichiersParChemin = await _repository.GetFichiersParCheminAsync(cancellationToken);
+        DossiersParTypeEtChemin = await _repository.GetDossiersParTypeEtCheminAsync(cancellationToken);
 
         TotalFichiers = FichiersParChemin.Sum(statistique => statistique.Nombre);
         TotalDossiers = DossiersParTypeEtChemin.Sum(statistique => statistique.Nombre);
     }
 }
-
-public sealed record StatistiqueImport(string Libelle, int Nombre);
