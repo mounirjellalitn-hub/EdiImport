@@ -53,6 +53,7 @@ foreach (var nomChemin in cheminsRelatifs)
 }
 
 builder.Services.AddEdiImportServices(builder.Configuration);
+builder.Services.AddRazorPages();
 
 var connectionString = builder.Configuration.GetConnectionString("dbImportEDI")
     ?? throw new InvalidOperationException("La chaîne de connexion 'ConnectionStrings:dbImportEDI' est introuvable ou vide.");
@@ -103,8 +104,8 @@ app.UseHangfireDashboard("/hangfire", new DashboardOptions
     Authorization = new[] { new HangfireDashboardAuthorizationFilter() }
 });
 
-// Redirection de la racine vers le dashboard
-app.MapGet("/", () => Results.Redirect("/hangfire"));
+// --- Pages du site ---
+app.MapRazorPages();
 
 // --- Jobs récurrents ---
 var recurringJobManager = app.Services.GetRequiredService<IRecurringJobManager>();
