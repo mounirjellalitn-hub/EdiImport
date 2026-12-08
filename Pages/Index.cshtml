@@ -88,22 +88,35 @@
 
         <section class="panel" aria-labelledby="files-title">
             <div class="panel-heading">
-                <h2 id="files-title">Fichiers par chemin SFTP</h2>
-                <span class="count">@Model.FichiersParChemin.Count chemin(s)</span>
+                <div>
+                    <h2 id="files-title">Fichiers par chemin SFTP</h2>
+                    <p class="panel-subtitle">Nombre de fichiers contenant des dossiers AF et PRO.</p>
+                </div>
+                <span class="count">@Model.FichiersParTypeEtChemin.Count chemin(s)</span>
             </div>
-            <div class="rows">
-                @if (Model.FichiersParChemin.Count == 0)
-                {
-                    <p class="empty">Aucun fichier importé avec un chemin SFTP associé.</p>
-                }
-                else
-                {
-                    foreach (var statistique in Model.FichiersParChemin)
+            @if (Model.FichiersParTypeEtChemin.Count == 0)
+            {
+                <p class="empty">Aucun fichier AF ou PRO importé avec un chemin SFTP associé.</p>
+            }
+            else
+            {
+                <div class="path-grid">
+                    @foreach (var statistique in Model.FichiersParTypeEtChemin)
                     {
-                        <div class="row"><span class="row-label">@statistique.Libelle</span><span class="badge">@statistique.Nombre.ToString("N0", culture)</span></div>
+                        <article class="path-card">
+                            <h3 class="path-title" title="@statistique.Libelle">@statistique.Libelle</h3>
+                            <div class="path-level path-level-af">
+                                <span class="path-type">AF</span>
+                                <span class="path-value">@statistique.NombreAf.ToString("N0", culture)</span>
+                            </div>
+                            <div class="path-level path-level-pro">
+                                <span class="path-type">PRO</span>
+                                <span class="path-value">@statistique.NombrePro.ToString("N0", culture)</span>
+                            </div>
+                        </article>
                     }
-                }
-            </div>
+                </div>
+            }
         </section>
 
         <section class="panel" aria-labelledby="folders-title">

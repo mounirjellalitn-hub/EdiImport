@@ -30,6 +30,45 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
         ).ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<StatistiqueFichierParChemin>> GetFichiersParTypeEtCheminAsync(
+        CancellationToken cancellationToken)
+    {
+        var statistiquesParType = await (
+            from dossier in _context.EdiDossiers.AsNoTracking()
+            where dossier.IdImportFichier.HasValue
+                && dossier.TypeDossier != null
+                && (dossier.TypeDossier.Contains("Dossier") || dossier.TypeDossier.Contains("Atp"))
+            join fichier in _context.LogEdiImportFichiers.AsNoTracking()
+                on dossier.IdImportFichier equals (int?)fichier.Id
+            where fichier.IdCheminSftp.HasValue
+            join chemin in _context.CheminSftps.AsNoTracking()
+                on fichier.IdCheminSftp equals (int?)chemin.Id
+            group dossier by new
+            {
+                TypeGlobal = dossier.TypeDossier!.Contains("Dossier") ? "AF" : "PRO",
+                chemin.Ett,
+                chemin.CheminRepertoire
+            } into groupe
+            orderby groupe.Key.CheminRepertoire
+            select new
+            {
+                groupe.Key.TypeGlobal,
+                groupe.Key.Ett,
+                groupe.Key.CheminRepertoire,
+                Nombre = groupe.Select(dossier => dossier.IdImportFichier).Distinct().Count()
+            }
+        ).ToListAsync(cancellationToken);
+
+        return statistiquesParType
+            .GroupBy(statistique => new { statistique.Ett, statistique.CheminRepertoire })
+            .Select(groupe => new StatistiqueFichierParChemin(
+                $"{groupe.Key.Ett ?? "Émetteur inconnu"} — {groupe.Key.CheminRepertoire ?? "Chemin non renseigné"}",
+                groupe.Where(statistique => statistique.TypeGlobal == "AF").Sum(statistique => statistique.Nombre),
+                groupe.Where(statistique => statistique.TypeGlobal == "PRO").Sum(statistique => statistique.Nombre)))
+            .OrderBy(statistique => statistique.Libelle)
+            .ToList();
+    }
+
     public async Task<IReadOnlyList<StatistiqueImport>> GetDossiersParTypeEtCheminAsync(
         CancellationToken cancellationToken)
     {
