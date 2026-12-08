@@ -4,6 +4,9 @@
 @{
     ViewData["Title"] = "Accueil";
     var culture = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+    var maxDossiers = Model.DossiersParTypeEtChemin.Count == 0
+        ? 0
+        : Model.DossiersParTypeEtChemin.Max(statistique => statistique.Nombre);
 }
 
 <!DOCTYPE html>
@@ -86,57 +89,37 @@
             </article>
         </section>
 
-        <section class="panel" aria-labelledby="files-title">
-            <div class="panel-heading">
+        <section class="panel folder-kpi" aria-labelledby="folders-title">
+            <div class="panel-heading folder-kpi-heading">
                 <div>
-                    <h2 id="files-title">Fichiers par chemin SFTP</h2>
-                    <p class="panel-subtitle">Nombre de fichiers contenant des dossiers AF et PRO.</p>
+                    <h2 id="folders-title">Dossiers par type et chemin SFTP</h2>
+                    <p class="panel-subtitle">Volume de dossiers pour chaque type et chemin SFTP.</p>
                 </div>
-                <span class="count">@Model.FichiersParTypeEtChemin.Count chemin(s)</span>
+                <div class="folder-kpi-total" aria-label="Total des dossiers">
+                    <span class="folder-kpi-value">@Model.TotalDossiers.ToString("N0", culture)</span>
+                    <span class="folder-kpi-caption">dossiers</span>
+                </div>
             </div>
-            @if (Model.FichiersParTypeEtChemin.Count == 0)
+            @if (Model.DossiersParTypeEtChemin.Count == 0)
             {
-                <p class="empty">Aucun fichier AF ou PRO importé avec un chemin SFTP associé.</p>
+                <p class="empty">Aucun dossier importé avec un chemin SFTP associé.</p>
             }
             else
             {
-                <div class="path-grid">
-                    @foreach (var statistique in Model.FichiersParTypeEtChemin)
+                <div class="folder-chart" role="img" aria-label="Histogramme du nombre de dossiers par type et chemin SFTP">
+                    @foreach (var statistique in Model.DossiersParTypeEtChemin)
                     {
-                        <article class="path-card">
-                            <h3 class="path-title" title="@statistique.Libelle">@statistique.Libelle</h3>
-                            <div class="path-level path-level-af">
-                                <span class="path-type">AF</span>
-                                <span class="path-value">@statistique.NombreAf.ToString("N0", culture)</span>
+                        var hauteur = maxDossiers == 0 ? 0 : (double)statistique.Nombre / maxDossiers * 100;
+                        <div class="folder-chart-item" title="@statistique.Libelle : @statistique.Nombre.ToString("N0", culture) dossiers">
+                            <span class="folder-chart-value">@statistique.Nombre.ToString("N0", culture)</span>
+                            <div class="folder-chart-track" aria-hidden="true">
+                                <div class="folder-chart-bar" style="--bar-height: @(hauteur.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"></div>
                             </div>
-                            <div class="path-level path-level-pro">
-                                <span class="path-type">PRO</span>
-                                <span class="path-value">@statistique.NombrePro.ToString("N0", culture)</span>
-                            </div>
-                        </article>
+                            <span class="folder-chart-label">@statistique.Libelle</span>
+                        </div>
                     }
                 </div>
             }
-        </section>
-
-        <section class="panel" aria-labelledby="folders-title">
-            <div class="panel-heading">
-                <h2 id="folders-title">Dossiers par type et chemin SFTP</h2>
-                <span class="count">@Model.DossiersParTypeEtChemin.Count combinaison(s)</span>
-            </div>
-            <div class="rows">
-                @if (Model.DossiersParTypeEtChemin.Count == 0)
-                {
-                    <p class="empty">Aucun dossier importé avec un chemin SFTP associé.</p>
-                }
-                else
-                {
-                    foreach (var statistique in Model.DossiersParTypeEtChemin)
-                    {
-                        <div class="row"><span class="row-label">@statistique.Libelle</span><span class="badge">@statistique.Nombre.ToString("N0", culture)</span></div>
-                    }
-                }
-            </div>
         </section>
     </main>
     <footer>EDI Import · Indicateurs calculés à partir des données d’import enregistrées</footer>

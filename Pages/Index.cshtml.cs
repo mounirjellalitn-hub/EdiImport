@@ -29,7 +29,6 @@ public sealed class IndexModel : PageModel
     public int TotalFichiers { get; private set; }
     public int TotalDossiers { get; private set; }
     public IReadOnlyList<StatistiqueImport> FichiersParChemin { get; private set; } = [];
-    public IReadOnlyList<StatistiqueFichierParChemin> FichiersParTypeEtChemin { get; private set; } = [];
     public IReadOnlyList<StatistiqueImport> DossiersParTypeEtChemin { get; private set; } = [];
     public RepartitionKpi RepartitionFichiers { get; private set; } = RepartitionKpi.Vide;
     public RepartitionKpi RepartitionDossiers { get; private set; } = RepartitionKpi.Vide;
@@ -37,7 +36,6 @@ public sealed class IndexModel : PageModel
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         FichiersParChemin = await _repository.GetFichiersParCheminAsync(cancellationToken);
-        FichiersParTypeEtChemin = await _repository.GetFichiersParTypeEtCheminAsync(cancellationToken);
         DossiersParTypeEtChemin = await _repository.GetDossiersParTypeEtCheminAsync(cancellationToken);
 
         TotalFichiers = FichiersParChemin.Sum(statistique => statistique.Nombre);
