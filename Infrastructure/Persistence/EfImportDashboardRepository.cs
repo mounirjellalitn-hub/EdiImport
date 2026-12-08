@@ -36,6 +36,8 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
         return await (
             from dossier in _context.EdiDossiers.AsNoTracking()
             where dossier.IdImportFichier.HasValue
+                && dossier.TypeDossier != null
+                && (dossier.TypeDossier.Contains("Dossier") || dossier.TypeDossier.Contains("Atp"))
             join fichier in _context.LogEdiImportFichiers.AsNoTracking()
                 on dossier.IdImportFichier equals (int?)fichier.Id
             where fichier.IdCheminSftp.HasValue
@@ -43,13 +45,13 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
                 on fichier.IdCheminSftp equals (int?)chemin.Id
             group dossier by new
             {
-                dossier.TypeDossier,
+                TypeGlobal = dossier.TypeDossier!.Contains("Dossier") ? "AF" : "PRO",
                 chemin.Ett,
                 chemin.CheminRepertoire
             } into groupe
-            orderby groupe.Key.TypeDossier, groupe.Key.CheminRepertoire
+            orderby groupe.Key.TypeGlobal, groupe.Key.CheminRepertoire
             select new StatistiqueImport(
-                $"{groupe.Key.TypeDossier ?? "Type non renseigné"} · {groupe.Key.Ett ?? "Émetteur inconnu"} — {groupe.Key.CheminRepertoire ?? "Chemin non renseigné"}",
+                $"{groupe.Key.TypeGlobal} · {groupe.Key.Ett ?? "Émetteur inconnu"} — {groupe.Key.CheminRepertoire ?? "Chemin non renseigné"}",
                 groupe.Count())
         ).ToListAsync(cancellationToken);
     }
