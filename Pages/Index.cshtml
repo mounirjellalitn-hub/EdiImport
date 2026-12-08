@@ -3,6 +3,7 @@
 
 @{
     ViewData["Title"] = "Accueil";
+    var culture = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
 }
 
 <!DOCTYPE html>
@@ -27,13 +28,61 @@
         <section class="summary" aria-label="Indicateurs clés">
             <article class="kpi">
                 <div class="kpi-label">Fichiers importés</div>
-                <div class="kpi-value">@Model.TotalFichiers.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</div>
-                <div class="kpi-note">Répartis par chemin SFTP</div>
+                <div class="kpi-content">
+                    <div class="kpi-chart" role="img" aria-label="Répartition des @Model.TotalFichiers fichiers importés par chemin SFTP" style="--chart: @Model.RepartitionFichiers.Gradient">
+                        <div class="kpi-chart-center">
+                            <span class="kpi-value">@Model.TotalFichiers.ToString("N0", culture)</span>
+                            <span class="kpi-chart-caption">fichiers</span>
+                        </div>
+                    </div>
+                    <ul class="kpi-legend" aria-label="Détail par chemin SFTP">
+                        @if (Model.RepartitionFichiers.Segments.Count == 0)
+                        {
+                            <li class="kpi-empty">Aucune donnée</li>
+                        }
+                        else
+                        {
+                            foreach (var segment in Model.RepartitionFichiers.Segments)
+                            {
+                                <li class="kpi-legend-item">
+                                    <span class="kpi-swatch" style="--segment-color: @segment.Couleur" aria-hidden="true"></span>
+                                    <span class="kpi-legend-label">@segment.Libelle</span>
+                                    <span class="kpi-legend-value">@segment.Nombre.ToString("N0", culture) · @segment.Pourcentage.ToString("N1", culture)&nbsp;%</span>
+                                </li>
+                            }
+                        }
+                    </ul>
+                </div>
+                <div class="kpi-note">Proportions des fichiers par chemin SFTP</div>
             </article>
             <article class="kpi">
                 <div class="kpi-label">Dossiers importés</div>
-                <div class="kpi-value">@Model.TotalDossiers.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</div>
-                <div class="kpi-note">Répartis par type de dossier et chemin SFTP</div>
+                <div class="kpi-content">
+                    <div class="kpi-chart" role="img" aria-label="Répartition des @Model.TotalDossiers dossiers importés par type" style="--chart: @Model.RepartitionDossiers.Gradient">
+                        <div class="kpi-chart-center">
+                            <span class="kpi-value">@Model.TotalDossiers.ToString("N0", culture)</span>
+                            <span class="kpi-chart-caption">dossiers</span>
+                        </div>
+                    </div>
+                    <ul class="kpi-legend" aria-label="Détail par type de dossier">
+                        @if (Model.RepartitionDossiers.Segments.Count == 0)
+                        {
+                            <li class="kpi-empty">Aucune donnée</li>
+                        }
+                        else
+                        {
+                            foreach (var segment in Model.RepartitionDossiers.Segments)
+                            {
+                                <li class="kpi-legend-item">
+                                    <span class="kpi-swatch" style="--segment-color: @segment.Couleur" aria-hidden="true"></span>
+                                    <span class="kpi-legend-label">@segment.Libelle</span>
+                                    <span class="kpi-legend-value">@segment.Nombre.ToString("N0", culture) · @segment.Pourcentage.ToString("N1", culture)&nbsp;%</span>
+                                </li>
+                            }
+                        }
+                    </ul>
+                </div>
+                <div class="kpi-note">Proportions des dossiers par type global</div>
             </article>
         </section>
 
@@ -51,7 +100,7 @@
                 {
                     foreach (var statistique in Model.FichiersParChemin)
                     {
-                        <div class="row"><span class="row-label">@statistique.Libelle</span><span class="badge">@statistique.Nombre.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</span></div>
+                        <div class="row"><span class="row-label">@statistique.Libelle</span><span class="badge">@statistique.Nombre.ToString("N0", culture)</span></div>
                     }
                 }
             </div>
@@ -71,7 +120,7 @@
                 {
                     foreach (var statistique in Model.DossiersParTypeEtChemin)
                     {
-                        <div class="row"><span class="row-label">@statistique.Libelle</span><span class="badge">@statistique.Nombre.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("fr-FR"))</span></div>
+                        <div class="row"><span class="row-label">@statistique.Libelle</span><span class="badge">@statistique.Nombre.ToString("N0", culture)</span></div>
                     }
                 }
             </div>

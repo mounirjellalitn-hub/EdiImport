@@ -118,16 +118,94 @@ h1 {
     font-weight: 650;
 }
 
+.kpi-content {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-top: 18px;
+}
+
+.kpi-chart {
+    display: grid;
+    flex: 0 0 142px;
+    width: 142px;
+    aspect-ratio: 1;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--chart);
+}
+
+.kpi-chart-center {
+    display: flex;
+    width: 68%;
+    height: 68%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--surface);
+}
+
 .kpi-value {
-    margin-top: 12px;
     color: var(--akto-petrol);
-    font-size: 40px;
+    font-size: clamp(22px, 2.4vw, 32px);
     font-weight: 800;
     letter-spacing: -.04em;
+    line-height: 1.1;
+}
+
+.kpi-chart-caption {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.kpi-legend {
+    display: grid;
+    flex: 1;
+    gap: 9px;
+    max-height: 160px;
+    margin: 0;
+    padding: 0 8px 0 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.kpi-legend-item {
+    display: grid;
+    grid-template-columns: 10px minmax(0, 1fr);
+    align-items: start;
+    gap: 4px 8px;
+    font-size: 12px;
+}
+
+.kpi-swatch {
+    width: 10px;
+    height: 10px;
+    margin-top: 2px;
+    border-radius: 3px;
+    background: var(--segment-color);
+}
+
+.kpi-legend-label {
+    overflow-wrap: anywhere;
+    color: #3b555a;
+}
+
+.kpi-legend-value {
+    grid-column: 2;
+    color: var(--muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.kpi-empty {
+    color: #829397;
+    font-size: 13px;
 }
 
 .kpi-note {
-    margin-top: 5px;
+    margin-top: 14px;
     color: #829397;
     font-size: 12px;
 }
@@ -201,14 +279,26 @@ footer {
     text-align: center;
 }
 
+@media (max-width: 760px) {
+    .summary { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 640px) {
     .brand,
     main { width: min(100% - 28px, 1200px); }
 
     main { margin: 32px auto 42px; }
-    .summary { grid-template-columns: 1fr; gap: 12px; }
+    .summary { gap: 12px; }
     .kpi { padding: 20px; }
+    .kpi-content { gap: 16px; }
+    .kpi-chart { flex-basis: 118px; width: 118px; }
     .panel-heading { padding: 18px; }
     .rows { padding: 4px 18px; }
     .row { gap: 12px; }
+}
+
+@media (max-width: 420px) {
+    .kpi-content { align-items: flex-start; flex-direction: column; }
+    .kpi-chart { align-self: center; }
+    .kpi-legend { width: 100%; max-height: 130px; }
 }
