@@ -50,6 +50,7 @@ public static class EdiImportServiceCollectionExtensions
         services.AddScoped<ICalendarService, CalendarService>();
         services.AddScoped<IEdiSuiviDossiersService, EdiSuiviDossiersService>();
         services.AddScoped<ILogEdiImportFichierRepository, EfLogEdiImportFichierRepository>();
+        services.AddScoped<IImportDashboardRepository, EfImportDashboardRepository>();
 
         services.AddDbContext<ImportEdiContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString("dbImportEDI")));

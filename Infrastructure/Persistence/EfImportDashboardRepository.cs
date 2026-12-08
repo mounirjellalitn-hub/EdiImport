@@ -21,7 +21,7 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
             from fichier in _context.LogEdiImportFichiers.AsNoTracking()
             where fichier.IdCheminSftp.HasValue
             join chemin in _context.CheminSftps.AsNoTracking()
-                on fichier.IdCheminSftp.Value equals chemin.Id
+                on fichier.IdCheminSftp equals (int?)chemin.Id
             group fichier by new { chemin.Ett, chemin.CheminRepertoire } into groupe
             orderby groupe.Key.CheminRepertoire
             select new StatistiqueImport(
@@ -37,10 +37,10 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
             from dossier in _context.EdiDossiers.AsNoTracking()
             where dossier.IdImportFichier.HasValue
             join fichier in _context.LogEdiImportFichiers.AsNoTracking()
-                on dossier.IdImportFichier.Value equals fichier.Id
+                on dossier.IdImportFichier equals (int?)fichier.Id
             where fichier.IdCheminSftp.HasValue
             join chemin in _context.CheminSftps.AsNoTracking()
-                on fichier.IdCheminSftp.Value equals chemin.Id
+                on fichier.IdCheminSftp equals (int?)chemin.Id
             group dossier by new
             {
                 dossier.TypeDossier,
