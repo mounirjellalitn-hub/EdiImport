@@ -4,9 +4,9 @@
 @{
     ViewData["Title"] = "Accueil";
     var culture = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
-    var maxDossiers = Model.DossiersParTypeEtChemin.Count == 0
+    var maxFichiersParChemin = Model.FichiersParTypeEtChemin.Count == 0
         ? 0
-        : Model.DossiersParTypeEtChemin.Max(statistique => statistique.Nombre);
+        : Model.FichiersParTypeEtChemin.Max(statistique => statistique.NombreAf + statistique.NombrePro);
 }
 
 <!DOCTYPE html>
@@ -93,31 +93,45 @@
             <div class="panel-heading folder-kpi-heading">
                 <div>
                     <h2 id="folders-title">Dossiers par type et chemin SFTP</h2>
-                    <p class="panel-subtitle">Volume de dossiers pour chaque type et chemin SFTP.</p>
+                    <p class="panel-subtitle">Un rectangle par chemin, avec les nombres d’AF et de PRO.</p>
                 </div>
                 <div class="folder-kpi-total" aria-label="Total des dossiers">
                     <span class="folder-kpi-value">@Model.TotalDossiers.ToString("N0", culture)</span>
                     <span class="folder-kpi-caption">dossiers</span>
                 </div>
             </div>
-            @if (Model.DossiersParTypeEtChemin.Count == 0)
+            @if (Model.FichiersParTypeEtChemin.Count == 0)
             {
-                <p class="empty">Aucun dossier importé avec un chemin SFTP associé.</p>
+                <p class="empty">Aucun dossier AF ou PRO importé avec un chemin SFTP associé.</p>
             }
             else
             {
-                <div class="folder-chart" role="img" aria-label="Histogramme du nombre de dossiers par type et chemin SFTP">
-                    @foreach (var statistique in Model.DossiersParTypeEtChemin)
+                <div class="folder-chart" role="list" aria-label="Nombre de dossiers AF et PRO par chemin SFTP">
+                    @foreach (var statistique in Model.FichiersParTypeEtChemin)
                     {
-                        var hauteur = maxDossiers == 0 ? 0 : (double)statistique.Nombre / maxDossiers * 100;
-                        <div class="folder-chart-item" title="@statistique.Libelle : @statistique.Nombre.ToString("N0", culture) dossiers">
-                            <span class="folder-chart-value">@statistique.Nombre.ToString("N0", culture)</span>
+                        var totalChemin = statistique.NombreAf + statistique.NombrePro;
+                        var hauteur = maxFichiersParChemin == 0 ? 0 : (double)totalChemin / maxFichiersParChemin * 100;
+                        var partAf = totalChemin == 0 ? 50 : (double)statistique.NombreAf / totalChemin * 100;
+                        var partPro = totalChemin == 0 ? 50 : (double)statistique.NombrePro / totalChemin * 100;
+                        <div class="folder-chart-item" role="listitem" title="@statistique.Libelle — AF : @statistique.NombreAf.ToString("N0", culture), PRO : @statistique.NombrePro.ToString("N0", culture)">
+                            <span class="folder-chart-total">@totalChemin.ToString("N0", culture)</span>
                             <div class="folder-chart-track" aria-hidden="true">
-                                <div class="folder-chart-bar" style="--bar-height: @(hauteur.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"></div>
+                                <div class="folder-chart-bar" style="--bar-height: @(hauteur.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
+                                    <div class="folder-chart-segment folder-chart-af" style="--segment-height: @(partAf.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
+                                        <span>AF</span><strong>@statistique.NombreAf.ToString("N0", culture)</strong>
+                                    </div>
+                                    <div class="folder-chart-segment folder-chart-pro" style="--segment-height: @(partPro.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
+                                        <span>PRO</span><strong>@statistique.NombrePro.ToString("N0", culture)</strong>
+                                    </div>
+                                </div>
                             </div>
-                            <span class="folder-chart-label">@statistique.Libelle</span>
+                            <span class="folder-chart-label" title="@statistique.Libelle">@statistique.Libelle</span>
                         </div>
                     }
+                </div>
+                <div class="folder-chart-legend" aria-label="Légende">
+                    <span><i class="folder-legend-af" aria-hidden="true"></i>AF</span>
+                    <span><i class="folder-legend-pro" aria-hidden="true"></i>PRO</span>
                 </div>
             }
         </section>
