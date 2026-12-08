@@ -12,4 +12,7 @@ public interface IImportDashboardRepository
 
     Task<IReadOnlyList<StatistiqueImport>> GetDossiersParTypeEtCheminAsync(
         CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<StatistiqueDossierParChemin>> GetDossiersParCheminAsync(
+        CancellationToken cancellationToken);
 }

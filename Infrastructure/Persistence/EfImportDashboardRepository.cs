@@ -94,4 +94,45 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
                 groupe.Count())
         ).ToListAsync(cancellationToken);
     }
+
+    /// <summary>
+    /// Compte les enregistrements EdiDossiers (pas les fichiers importés), séparément par type et chemin SFTP.
+    /// </summary>
+    public async Task<IReadOnlyList<StatistiqueDossierParChemin>> GetDossiersParCheminAsync(
+        CancellationToken cancellationToken)
+    {
+        var statistiquesParType = await (
+            from dossier in _context.EdiDossiers.AsNoTracking()
+            where dossier.IdImportFichier.HasValue
+                && dossier.TypeDossier != null
+                && (dossier.TypeDossier.Contains("Dossier") || dossier.TypeDossier.Contains("Atp"))
+            join fichier in _context.LogEdiImportFichiers.AsNoTracking()
+                on dossier.IdImportFichier equals (int?)fichier.Id
+            where fichier.IdCheminSftp.HasValue
+            join chemin in _context.CheminSftps.AsNoTracking()
+                on fichier.IdCheminSftp equals (int?)chemin.Id
+            group dossier by new
+            {
+                TypeGlobal = dossier.TypeDossier!.Contains("Dossier") ? "AF" : "PRO",
+                chemin.Ett,
+                chemin.CheminRepertoire
+            } into groupe
+            select new
+            {
+                groupe.Key.TypeGlobal,
+                groupe.Key.Ett,
+                groupe.Key.CheminRepertoire,
+                NombreDossiers = groupe.Count()
+            }
+        ).ToListAsync(cancellationToken);
+
+        return statistiquesParType
+            .GroupBy(statistique => new { statistique.Ett, statistique.CheminRepertoire })
+            .Select(groupe => new StatistiqueDossierParChemin(
+                $"{groupe.Key.Ett ?? "Émetteur inconnu"} — {groupe.Key.CheminRepertoire ?? "Chemin non renseigné"}",
+                groupe.Where(statistique => statistique.TypeGlobal == "AF").Sum(statistique => statistique.NombreDossiers),
+                groupe.Where(statistique => statistique.TypeGlobal == "PRO").Sum(statistique => statistique.NombreDossiers)))
+            .OrderBy(statistique => statistique.Libelle)
+            .ToList();
+    }
 }
