@@ -55,7 +55,7 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
                 groupe.Key.TypeGlobal,
                 groupe.Key.Ett,
                 groupe.Key.CheminRepertoire,
-                Nombre = groupe.Select(dossier => dossier.IdImportFichier).Distinct().Count()
+                Nombre = groupe.Count()
             }
         ).ToListAsync(cancellationToken);
 

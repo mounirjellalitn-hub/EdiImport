@@ -4,7 +4,7 @@
 @{
     ViewData["Title"] = "Accueil";
     var culture = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
-    var maxFichiersParChemin = Model.FichiersParTypeEtChemin.Count == 0
+    var maxDossiersParChemin = Model.FichiersParTypeEtChemin.Count == 0
         ? 0
         : Model.FichiersParTypeEtChemin.Max(statistique => statistique.NombreAf + statistique.NombrePro);
 }
@@ -16,6 +16,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] — EDI Import</title>
     <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/folder-kpi.css" />
 </head>
 <body>
     <header class="topbar">
@@ -110,9 +111,9 @@
                     @foreach (var statistique in Model.FichiersParTypeEtChemin)
                     {
                         var totalChemin = statistique.NombreAf + statistique.NombrePro;
-                        var hauteur = maxFichiersParChemin == 0 ? 0 : (double)totalChemin / maxFichiersParChemin * 100;
-                        var partAf = totalChemin == 0 ? 50 : (double)statistique.NombreAf / totalChemin * 100;
-                        var partPro = totalChemin == 0 ? 50 : (double)statistique.NombrePro / totalChemin * 100;
+                        var hauteur = maxDossiersParChemin == 0 ? 0 : (double)totalChemin / maxDossiersParChemin * 100;
+                        var partAf = totalChemin == 0 ? 0 : (double)statistique.NombreAf / totalChemin * 100;
+                        var partPro = totalChemin == 0 ? 0 : (double)statistique.NombrePro / totalChemin * 100;
                         <div class="folder-chart-item" role="listitem" title="@statistique.Libelle — AF : @statistique.NombreAf.ToString("N0", culture), PRO : @statistique.NombrePro.ToString("N0", culture)">
                             <span class="folder-chart-total">@totalChemin.ToString("N0", culture)</span>
                             <div class="folder-chart-track" aria-hidden="true">
