@@ -9,125 +9,113 @@
         : Model.DossiersParChemin.Max(statistique => statistique.NombreAf + statistique.NombrePro);
 }
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] — EDI Import</title>
-    <link rel="stylesheet" href="/site.css" />
-    <link rel="stylesheet" href="/folder-kpi.css" />
-</head>
-<body>
-    <header class="topbar"><div class="brand"><span class="brand-mark" aria-hidden="true">Flux EDI</span></div></header>
-    <main>
-        <section class="intro" aria-labelledby="page-title">
-            <h1 class="eyebrow">Gestion des imports EDI</h1>          
-        </section>
+<main>
+    <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title" class="eyebrow">Gestion des imports EDI</h1>
+        <p class="subtitle">Vue d’ensemble des fichiers et dossiers importés.</p>
+    </section>
 
-        <section class="summary" aria-label="Indicateurs clés">
-            <article class="kpi">
-                <div class="kpi-label">Fichiers importés</div>
-                <div class="kpi-content">
-                    <div class="kpi-chart" role="img" aria-label="Répartition des @Model.TotalFichiers fichiers importés par chemin SFTP" data-chart="@Model.RepartitionFichiers.Gradient">
-                        <div class="kpi-chart-center"><span class="kpi-value">@Model.TotalFichiers.ToString("N0", culture)</span><span class="kpi-chart-caption">fichiers</span></div>
-                    </div>
-                    <ul class="kpi-legend" aria-label="Détail par chemin SFTP">
-                        @if (Model.RepartitionFichiers.Segments.Count == 0)
-                        {
-                            <li class="kpi-empty">Aucune donnée</li>
-                        }
-                        else
-                        {
-                            foreach (var segment in Model.RepartitionFichiers.Segments)
-                            {
-                                <li class="kpi-legend-item">
-                                    <span class="kpi-swatch" data-segment-color="@segment.Couleur" aria-hidden="true"></span>
-                                    <span class="kpi-legend-label">@segment.Libelle</span>
-                                    <span class="kpi-legend-value">@segment.Nombre.ToString("N0", culture) · @segment.Pourcentage.ToString("N1", culture)&nbsp;%</span>
-                                </li>
-                            }
-                        }
-                    </ul>
+    <section class="summary" aria-label="Indicateurs clés">
+        <article class="kpi">
+            <div class="kpi-label">Fichiers importés</div>
+            <div class="kpi-content">
+                <div class="kpi-chart" role="img" aria-label="Répartition des @Model.TotalFichiers fichiers importés par chemin SFTP" data-chart="@Model.RepartitionFichiers.Gradient">
+                    <div class="kpi-chart-center"><span class="kpi-value">@Model.TotalFichiers.ToString("N0", culture)</span><span class="kpi-chart-caption">fichiers</span></div>
                 </div>
-                <div class="kpi-note">Proportions des fichiers par chemin SFTP</div>
-            </article>
-            <article class="kpi">
-                <div class="kpi-label">Dossiers importés</div>
-                <div class="kpi-content">
-                    <div class="kpi-chart" role="img" aria-label="Répartition des @Model.TotalDossiers dossiers importés par type" data-chart="@Model.RepartitionDossiers.Gradient">
-                        <div class="kpi-chart-center"><span class="kpi-value">@Model.TotalDossiers.ToString("N0", culture)</span><span class="kpi-chart-caption">dossiers</span></div>
-                    </div>
-                    <ul class="kpi-legend" aria-label="Détail par type de dossier">
-                        @if (Model.RepartitionDossiers.Segments.Count == 0)
-                        {
-                            <li class="kpi-empty">Aucune donnée</li>
-                        }
-                        else
-                        {
-                            foreach (var segment in Model.RepartitionDossiers.Segments)
-                            {
-                                <li class="kpi-legend-item">
-                                    <span class="kpi-swatch" data-segment-color="@segment.Couleur" aria-hidden="true"></span>
-                                    <span class="kpi-legend-label">@segment.Libelle</span>
-                                    <span class="kpi-legend-value">@segment.Nombre.ToString("N0", culture) · @segment.Pourcentage.ToString("N1", culture)&nbsp;%</span>
-                                </li>
-                            }
-                        }
-                    </ul>
-                </div>
-                <div class="kpi-note">Proportions des dossiers par type global</div>
-            </article>
-        </section>
-
-        <section class="panel folder-kpi" aria-labelledby="folders-title">
-            <div class="panel-heading folder-kpi-heading">
-                <div><h2 id="folders-title">Dossiers par type et chemin SFTP</h2><p class="panel-subtitle">Nombre réel de dossiers AF et PRO par chemin SFTP.</p></div>
-                <div class="folder-kpi-total" aria-label="Total des dossiers"><span class="folder-kpi-value">@Model.TotalDossiers.ToString("N0", culture)</span><span class="folder-kpi-caption">dossiers</span></div>
-            </div>
-            @if (Model.DossiersParChemin.Count == 0)
-            {
-                <p class="empty">Aucun dossier AF ou PRO importé avec un chemin SFTP associé.</p>
-            }
-            else
-            {
-                <div class="folder-chart" role="list" aria-label="Nombre de dossiers AF et PRO par chemin SFTP">
-                    @foreach (var statistique in Model.DossiersParChemin)
+                <ul class="kpi-legend" aria-label="Détail par chemin SFTP">
+                    @if (Model.RepartitionFichiers.Segments.Count == 0)
                     {
-                        var totalChemin = statistique.NombreAf + statistique.NombrePro;
-                        var hauteur = maxDossiersParChemin == 0 ? 0 : (double)totalChemin / maxDossiersParChemin * 100;
-                        var partAf = totalChemin == 0 ? 0 : (double)statistique.NombreAf / totalChemin * 100;
-                        var partPro = totalChemin == 0 ? 0 : (double)statistique.NombrePro / totalChemin * 100;
-                        <div class="folder-chart-item" role="listitem" title="@statistique.Libelle — AF : @statistique.NombreAf.ToString("N0", culture), PRO : @statistique.NombrePro.ToString("N0", culture)">
-                            <span class="folder-chart-total">@totalChemin.ToString("N0", culture)</span>
-                            <div class="folder-chart-track" aria-hidden="true">
-                                <div class="folder-chart-bar" data-bar-height="@(hauteur.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
-                                    <div class="folder-chart-segment folder-chart-af" data-segment-height="@(partAf.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"><span>AF</span><strong>@statistique.NombreAf.ToString("N0", culture)</strong></div>
-                                    <div class="folder-chart-segment folder-chart-pro" data-segment-height="@(partPro.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"><span>PRO</span><strong>@statistique.NombrePro.ToString("N0", culture)</strong></div>
-                                </div>
-                            </div>
-                            <span class="folder-chart-label" title="@statistique.Libelle">@statistique.Libelle</span>
-                        </div>
+                        <li class="kpi-empty">Aucune donnée</li>
                     }
+                    else
+                    {
+                        foreach (var segment in Model.RepartitionFichiers.Segments)
+                        {
+                            <li class="kpi-legend-item">
+                                <span class="kpi-swatch" data-segment-color="@segment.Couleur" aria-hidden="true"></span>
+                                <span class="kpi-legend-label">@segment.Libelle</span>
+                                <span class="kpi-legend-value">@segment.Nombre.ToString("N0", culture) · @segment.Pourcentage.ToString("N1", culture)&nbsp;%</span>
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+            <div class="kpi-note">Proportions des fichiers par chemin SFTP</div>
+        </article>
+        <article class="kpi">
+            <div class="kpi-label">Dossiers importés</div>
+            <div class="kpi-content">
+                <div class="kpi-chart" role="img" aria-label="Répartition des @Model.TotalDossiers dossiers importés par type" data-chart="@Model.RepartitionDossiers.Gradient">
+                    <div class="kpi-chart-center"><span class="kpi-value">@Model.TotalDossiers.ToString("N0", culture)</span><span class="kpi-chart-caption">dossiers</span></div>
                 </div>
-                <div class="folder-chart-legend" aria-label="Légende"><span><i class="folder-legend-af" aria-hidden="true"></i>AF</span><span><i class="folder-legend-pro" aria-hidden="true"></i>PRO</span></div>
-            }
-        </section>
-    </main>
-    <footer>EDI Import · Indicateurs calculés à partir des données d’import enregistrées</footer>
+                <ul class="kpi-legend" aria-label="Détail par type de dossier">
+                    @if (Model.RepartitionDossiers.Segments.Count == 0)
+                    {
+                        <li class="kpi-empty">Aucune donnée</li>
+                    }
+                    else
+                    {
+                        foreach (var segment in Model.RepartitionDossiers.Segments)
+                        {
+                            <li class="kpi-legend-item">
+                                <span class="kpi-swatch" data-segment-color="@segment.Couleur" aria-hidden="true"></span>
+                                <span class="kpi-legend-label">@segment.Libelle</span>
+                                <span class="kpi-legend-value">@segment.Nombre.ToString("N0", culture) · @segment.Pourcentage.ToString("N1", culture)&nbsp;%</span>
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+            <div class="kpi-note">Proportions des dossiers par type global</div>
+        </article>
+    </section>
+
+    <section class="panel folder-kpi" aria-labelledby="folders-title">
+        <div class="panel-heading folder-kpi-heading">
+            <div>
+                <h2 id="folders-title">Dossiers par type et chemin SFTP</h2>
+                <p class="panel-subtitle">Nombre réel de dossiers AF et PRO par chemin SFTP.</p>
+            </div>
+            <div class="folder-kpi-total" aria-label="Total des dossiers">
+                <span class="folder-kpi-value">@Model.TotalDossiers.ToString("N0", culture)</span>
+                <span class="folder-kpi-caption">dossiers</span>
+            </div>
+        </div>
+        @if (Model.DossiersParChemin.Count == 0)
+        {
+            <p class="empty">Aucun dossier AF ou PRO importé avec un chemin SFTP associé.</p>
+        }
+        else
+        {
+            <div class="folder-chart" role="list" aria-label="Nombre de dossiers AF et PRO par chemin SFTP">
+                @foreach (var statistique in Model.DossiersParChemin)
+                {
+                    var totalChemin = statistique.NombreAf + statistique.NombrePro;
+                    var hauteur = maxDossiersParChemin == 0 ? 0 : (double)totalChemin / maxDossiersParChemin * 100;
+                    var partAf = totalChemin == 0 ? 0 : (double)statistique.NombreAf / totalChemin * 100;
+                    var partPro = totalChemin == 0 ? 0 : (double)statistique.NombrePro / totalChemin * 100;
+                    <div class="folder-chart-item" role="listitem" title="@statistique.Libelle — AF : @statistique.NombreAf.ToString("N0", culture), PRO : @statistique.NombrePro.ToString("N0", culture)">
+                        <span class="folder-chart-total">@totalChemin.ToString("N0", culture)</span>
+                        <div class="folder-chart-track" aria-hidden="true">
+                            <div class="folder-chart-bar" data-bar-height="@(hauteur.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">
+                                <div class="folder-chart-segment folder-chart-af" data-segment-height="@(partAf.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"><span>AF</span><strong>@statistique.NombreAf.ToString("N0", culture)</strong></div>
+                                <div class="folder-chart-segment folder-chart-pro" data-segment-height="@(partPro.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"><span>PRO</span><strong>@statistique.NombrePro.ToString("N0", culture)</strong></div>
+                            </div>
+                        </div>
+                        <span class="folder-chart-label" title="@statistique.Libelle">@statistique.Libelle</span>
+                    </div>
+                }
+            </div>
+            <div class="folder-chart-legend" aria-label="Légende"><span><i class="folder-legend-af" aria-hidden="true"></i>AF</span><span><i class="folder-legend-pro" aria-hidden="true"></i>PRO</span></div>
+        }
+    </section>
+</main>
+
+@section Scripts {
     <script>
-        document.querySelectorAll(".kpi-chart[data-chart]").forEach(chart => {
-            chart.style.setProperty("--chart", chart.dataset.chart);
-        });
-        document.querySelectorAll(".kpi-swatch[data-segment-color]").forEach(swatch => {
-            swatch.style.setProperty("--segment-color", swatch.dataset.segmentColor);
-        });
-        document.querySelectorAll(".folder-chart-bar[data-bar-height]").forEach(bar => {
-            bar.style.setProperty("--bar-height", bar.dataset.barHeight);
-        });
-        document.querySelectorAll(".folder-chart-segment[data-segment-height]").forEach(segment => {
-            segment.style.setProperty("--segment-height", segment.dataset.segmentHeight);
-        });
+        document.querySelectorAll(".kpi-chart[data-chart]").forEach(chart => chart.style.setProperty("--chart", chart.dataset.chart));
+        document.querySelectorAll(".kpi-swatch[data-segment-color]").forEach(swatch => swatch.style.setProperty("--segment-color", swatch.dataset.segmentColor));
+        document.querySelectorAll(".folder-chart-bar[data-bar-height]").forEach(bar => bar.style.setProperty("--bar-height", bar.dataset.barHeight));
+        document.querySelectorAll(".folder-chart-segment[data-segment-height]").forEach(segment => segment.style.setProperty("--segment-height", segment.dataset.segmentHeight));
     </script>
-</body>
-</html>
+}

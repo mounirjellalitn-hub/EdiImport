@@ -6,97 +6,72 @@
     var culture = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
 }
 
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] — EDI Import</title>
-    <link rel="stylesheet" href="/site.css" />
-</head>
-<body>
-    <header class="topbar">
-        <div class="brand">
-            <a class="brand-mark" href="/" aria-label="Retour à l'accueil">Flux EDI</a>
-        </div>
-    </header>
-    <main>
-        <section class="intro" aria-labelledby="page-title">
-            <h1 id="page-title" class="eyebrow">Fichiers en attente</h1>
-            <p class="subtitle">@Model.Total fichiers non traités</p>
-        </section>
+<main>
+    <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title" class="eyebrow">Fichiers en attente</h1>
+        <p class="subtitle">@Model.Total fichiers non traités</p>
+    </section>
 
-        <section class="panel" aria-label="Liste des fichiers en attente">
-            <div class="table-container">
-                <table class="pending-files-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Ett</th>
-                            <th scope="col">Nom fichier</th>
-                            <th scope="col">Nombre dossier AF</th>
-                            <th scope="col">Nombre dossier PRO</th>
-                            <th scope="col">Taille fichier</th>
-                            <th scope="col">Date modification</th>
-                            <th scope="col">Erreur lecture</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (Model.Fichiers.Count == 0)
-                        {
-                            <tr><td colspan="7" class="empty-table">Aucun fichier en attente.</td></tr>
-                        }
-                        else
-                        {
-                            foreach (var fichier in Model.Fichiers)
-                            {
-                                <tr>
-                                    <td>@(fichier.Ett ?? "—")</td>
-                                    <td class="file-name">@(fichier.NomFichier ?? "—")</td>
-                                    <td>@fichier.NombreDossiersAf.ToString("N0", culture)</td>
-                                    <td>@fichier.NombreDossiersPro.ToString("N0", culture)</td>
-                                    <td>@(fichier.TailleFichier.HasValue ? @FormatTaille(fichier.TailleFichier.Value) : "—")</td>
-                                    <td>@(fichier.DateModificationFichier?.ToString("dd/MM/yyyy HH:mm", culture) ?? "—")</td>
-                                    <td>
-                                        @if (fichier.IndErreurLecture)
-                                        {
-                                            <span class="status-badge status-error">Oui</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="status-badge status-ok">Non</span>
-                                        }
-                                    </td>
-                                </tr>
-                            }
-                        }
-                    </tbody>
-                </table>
-            </div>
-
-            @if (Model.TotalPages > 1)
-            {
-                <nav class="pagination" aria-label="Pagination des fichiers en attente">
-                    <a class="pagination-link @(Model.Page <= 1 ? "disabled" : null)"
-                       href="@(Model.Page > 1 ? $"/fichiers-en-attente?page={Model.Page - 1}" : null)
-                       aria-disabled="@(Model.Page <= 1)">Précédent</a>
-
-                    @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+    <section class="panel" aria-label="Liste des fichiers en attente">
+        <div class="table-container">
+            <table class="pending-files-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Ett</th>
+                        <th scope="col">Nom fichier</th>
+                        <th scope="col">Nombre dossier AF</th>
+                        <th scope="col">Nombre dossier PRO</th>
+                        <th scope="col">Taille fichier</th>
+                        <th scope="col">Date modification</th>
+                        <th scope="col">Erreur lecture</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Fichiers.Count == 0)
                     {
-                        <a class="pagination-link @(pageNumber == Model.Page ? "active" : null)"
-                           href="/fichiers-en-attente?page=@pageNumber"
-                           aria-current="@(pageNumber == Model.Page ? "page" : null)">@pageNumber</a>
+                        <tr><td colspan="7" class="empty-table">Aucun fichier en attente.</td></tr>
                     }
+                    else
+                    {
+                        foreach (var fichier in Model.Fichiers)
+                        {
+                            <tr>
+                                <td>@(fichier.Ett ?? "—")</td>
+                                <td class="file-name">@(fichier.NomFichier ?? "—")</td>
+                                <td>@fichier.NombreDossiersAf.ToString("N0", culture)</td>
+                                <td>@fichier.NombreDossiersPro.ToString("N0", culture)</td>
+                                <td>@(fichier.TailleFichier.HasValue ? FormatTaille(fichier.TailleFichier.Value) : "—")</td>
+                                <td>@(fichier.DateModificationFichier?.ToString("dd/MM/yyyy HH:mm", culture) ?? "—")</td>
+                                <td>
+                                    @if (fichier.IndErreurLecture)
+                                    {
+                                        <span class="status-badge status-error">Oui</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge status-ok">Non</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
 
-                    <a class="pagination-link @(Model.Page >= Model.TotalPages ? "disabled" : null)"
-                       href="@(Model.Page < Model.TotalPages ? $"/fichiers-en-attente?page={Model.Page + 1}" : null)"
-                       aria-disabled="@(Model.Page >= Model.TotalPages)">Suivant</a>
-                </nav>
-            }
-        </section>
-    </main>
-    <footer>EDI Import · Fichiers non traités</footer>
-</body>
-</html>
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="pagination" aria-label="Pagination des fichiers en attente">
+                <a class="pagination-link @(Model.Page <= 1 ? "disabled" : null)" href="@(Model.Page > 1 ? $"/fichiers-en-attente?page={Model.Page - 1}" : null)" aria-disabled="@(Model.Page <= 1)">Précédent</a>
+                @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+                {
+                    <a class="pagination-link @(pageNumber == Model.Page ? "active" : null)" href="/fichiers-en-attente?page=@pageNumber" aria-current="@(pageNumber == Model.Page ? "page" : null)">@pageNumber</a>
+                }
+                <a class="pagination-link @(Model.Page >= Model.TotalPages ? "disabled" : null)" href="@(Model.Page < Model.TotalPages ? $"/fichiers-en-attente?page={Model.Page + 1}" : null)" aria-disabled="@(Model.Page >= Model.TotalPages)">Suivant</a>
+            </nav>
+        }
+    </section>
+</main>
 
 @functions {
     string FormatTaille(long tailleOctets)

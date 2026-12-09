@@ -1,0 +1,29 @@
+@{
+    var pageTitle = ViewData["Title"] as string ?? "EDI Import";
+    var currentPath = Context.Request.Path.Value ?? "/";
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@pageTitle — EDI Import</title>
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/folder-kpi.css" />
+    <link rel="stylesheet" href="/layout.css" />
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <a class="brand-mark" href="/">Flux EDI</a>
+            <nav class="main-navigation" aria-label="Navigation principale">
+                <a href="/" class="nav-link @(currentPath == "/" ? "active" : null)" aria-current="@(currentPath == "/" ? "page" : null)">Accueil</a>
+                <a href="/fichiers-en-attente" class="nav-link @(currentPath.StartsWith("/fichiers-en-attente", StringComparison.OrdinalIgnoreCase) ? "active" : null)" aria-current="@(currentPath.StartsWith("/fichiers-en-attente", StringComparison.OrdinalIgnoreCase) ? "page" : null)">Fichiers en attente</a>
+            </nav>
+        </div>
+    </header>
+    @RenderBody()
+    <footer>EDI Import · Suivi des imports EDI</footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

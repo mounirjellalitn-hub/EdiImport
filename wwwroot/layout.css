@@ -1,0 +1,140 @@
+.brand {
+    justify-content: space-between;
+}
+
+.brand-mark {
+    text-decoration: none;
+}
+
+.main-navigation {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.nav-link {
+    padding: 10px 14px;
+    border-radius: 9px;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    background: #e1f6f3;
+    color: #007f77;
+}
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.pending-files-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 13px;
+}
+
+.pending-files-table th,
+.pending-files-table td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #edf2f1;
+    vertical-align: middle;
+}
+
+.pending-files-table th {
+    background: #f7faf9;
+    color: var(--akto-petrol);
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.pending-files-table td {
+    color: #3b555a;
+    font-variant-numeric: tabular-nums;
+}
+
+.pending-files-table tbody tr:hover {
+    background: #fbfdfc;
+}
+
+.pending-files-table .file-name {
+    min-width: 220px;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+}
+
+.empty-table {
+    padding: 30px !important;
+    color: var(--muted) !important;
+    text-align: center;
+}
+
+.status-badge {
+    display: inline-block;
+    min-width: 48px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 750;
+    text-align: center;
+}
+
+.status-error {
+    background: #fff0ed;
+    color: #b44532;
+}
+
+.status-ok {
+    background: #e1f6f3;
+    color: #007f77;
+}
+
+.pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 7px;
+    padding: 20px;
+}
+
+.pagination-link {
+    display: inline-grid;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 0 11px;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: white;
+    color: var(--akto-petrol);
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+}
+
+.pagination-link:hover,
+.pagination-link.active {
+    border-color: var(--akto-teal);
+    background: var(--akto-teal);
+    color: white;
+}
+
+.pagination-link.disabled {
+    opacity: .45;
+    pointer-events: none;
+}
+
+@media (max-width: 640px) {
+    .brand { align-items: flex-start; flex-direction: column; padding: 12px 0; }
+    .main-navigation { width: 100%; flex-wrap: wrap; }
+    .nav-link { padding: 9px 10px; }
+    .pending-files-table th,
+    .pending-files-table td { padding: 12px; }
+}
