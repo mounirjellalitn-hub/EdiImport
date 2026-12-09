@@ -95,9 +95,6 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
         ).ToListAsync(cancellationToken);
     }
 
-    /// <summary>
-    /// Compte les enregistrements EdiDossiers (pas les fichiers importés), séparément par type et chemin SFTP.
-    /// </summary>
     public async Task<IReadOnlyList<StatistiqueDossierParChemin>> GetDossiersParCheminAsync(
         CancellationToken cancellationToken)
     {
@@ -134,5 +131,37 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
                 groupe.Where(statistique => statistique.TypeGlobal == "PRO").Sum(statistique => statistique.NombreDossiers)))
             .OrderBy(statistique => statistique.Libelle)
             .ToList();
+    }
+
+    public async Task<(IReadOnlyList<FichierEnAttente> Elements, int Total)> GetFichiersEnAttenteAsync(
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken)
+    {
+        if (page < 1) page = 1;
+        if (pageSize < 1) pageSize = 10;
+
+        var requete = _context.EdiSuiviFichiers
+            .AsNoTracking()
+            .Where(fichier => !fichier.IndFichierTraite);
+
+        var total = await requete.CountAsync(cancellationToken);
+
+        var elements = await requete
+            .OrderByDescending(fichier => fichier.DateModificationFichier)
+            .ThenByDescending(fichier => fichier.DateAnalyse)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(fichier => new FichierEnAttente(
+                fichier.Ett,
+                fichier.IdImportFichierNavigation.NomFichier,
+                fichier.NombreDossiersAf,
+                fichier.NombreDossiersPro,
+                fichier.TailleFichier,
+                fichier.DateModificationFichier,
+                fichier.IndErreurLecture))
+            .ToListAsync(cancellationToken);
+
+        return (elements, total);
     }
 }

@@ -15,4 +15,9 @@ public interface IImportDashboardRepository
 
     Task<IReadOnlyList<StatistiqueDossierParChemin>> GetDossiersParCheminAsync(
         CancellationToken cancellationToken);
+
+    Task<(IReadOnlyList<FichierEnAttente> Elements, int Total)> GetFichiersEnAttenteAsync(
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken);
 }
