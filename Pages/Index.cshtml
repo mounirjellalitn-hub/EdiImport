@@ -6,9 +6,7 @@
     var culture = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
     var maxDossiersParChemin = Model.DossiersParChemin.Count == 0
         ? 0
-        : Model.DossiersParChemin.Max(statistique => Math.Max(
-            statistique.NombreAf + statistique.NombrePro,
-            statistique.NombreRejets));
+        : Model.DossiersParChemin.Max(statistique => statistique.NombreAf + statistique.NombrePro);
 }
 
 <main>
@@ -105,7 +103,7 @@
                                     <div class="folder-chart-segment folder-chart-af" data-segment-height="@(partAf.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"><span>AF</span><strong>@statistique.NombreAf.ToString("N0", culture)</strong></div>
                                     <div class="folder-chart-segment folder-chart-pro" data-segment-height="@(partPro.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"><span>PRO</span><strong>@statistique.NombrePro.ToString("N0", culture)</strong></div>
                                 </div>
-                                <div class="folder-chart-rejects" data-reject-height="@(hauteurRejets.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">@statistique.NombreRejets.ToString("N0", culture)</div>
+                                <div class="folder-chart-rejects @(statistique.NombreRejets == 0 ? "folder-chart-rejects-empty" : null)" data-reject-height="@(hauteurRejets.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%">@statistique.NombreRejets.ToString("N0", culture)</div>
                             </div>
                         </div>
                         <span class="folder-chart-label" title="@statistique.Libelle">@statistique.Libelle</span>

@@ -302,7 +302,7 @@ h2 {
 
 .folder-chart-bar {
     width: 100%;
-    height: max(8%, var(--bar-height));
+    height: var(--bar-height);
     border: 1px solid rgb(0 169 157 / 12%);
     background: linear-gradient(to top, #4bbfe3 0 80%, #00a99d 80% 100%);
     transition: height .25s ease;

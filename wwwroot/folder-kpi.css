@@ -10,6 +10,7 @@
 }
 
 .folder-chart-track {
+    position: relative;
     height: 160px;
     min-height: 0;
     width: min(100%, 94px);
@@ -18,15 +19,14 @@
 }
 
 .folder-chart-bars {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 5px;
+    position: absolute;
+    inset: 0;
 }
 
 .folder-chart-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
     display: flex;
     width: min(58%, 54px);
     min-height: 0;
@@ -39,21 +39,28 @@
 }
 
 .folder-chart-rejects {
+    position: absolute;
+    right: 0;
+    bottom: 0;
     display: flex;
     width: min(34%, 30px);
-    height: max(14%, var(--reject-height));
+    height: var(--reject-height);
     flex: 0 0 auto;
     align-items: center;
     justify-content: center;
     overflow: hidden;
-    border: 1px solid #d87b83;
+    border: 1px solid #b42332;
     border-radius: 3px 3px 0 0;
-    background: #fde7e8;
-    color: #8e2632;
+    background: #dc3545;
+    color: #ffffff;
     font-size: 10px;
     font-weight: 750;
     font-variant-numeric: tabular-nums;
     transition: height .25s ease;
+}
+
+.folder-chart-rejects-empty {
+    display: none;
 }
 
 .folder-chart-segment {
@@ -103,7 +110,7 @@
 
 .folder-legend-af { background: #4bbfe3; }
 .folder-legend-pro { background: #00a99d; }
-.folder-legend-rejects { background: #d87b83; }
+.folder-legend-rejects { background: #dc3545; }
 
 @media (max-width: 640px) {
     .folder-chart-item { grid-template-rows: 22px 145px 48px; }
