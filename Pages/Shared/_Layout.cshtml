@@ -21,6 +21,7 @@
             <nav class="main-navigation" aria-label="Navigation principale">
                 <a href="/" class="nav-link @(currentPath == "/" ? "active" : null)" aria-current="@(currentPath == "/" ? "page" : null)">Accueil</a>
                 <a href="/fichiers-en-attente" class="nav-link @(currentPath.StartsWith("/fichiers-en-attente", StringComparison.OrdinalIgnoreCase) ? "active" : null)" aria-current="@(currentPath.StartsWith("/fichiers-en-attente", StringComparison.OrdinalIgnoreCase) ? "page" : null)">Fichiers en attente</a>
+                <a href="/hangfire" class="nav-link" target="_blank" rel="noopener noreferrer">Hangfire</a>
             </nav>
         </div>
     </header>
