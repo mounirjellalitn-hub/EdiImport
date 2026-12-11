@@ -99,7 +99,7 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
     public async Task<IReadOnlyList<StatistiqueDossierParChemin>> GetDossiersParCheminAsync(
         CancellationToken cancellationToken)
     {
-        return await (
+        var statistiques = await (
             from dossier in _context.EdiDossiers.AsNoTracking()
             where dossier.IdImportFichier.HasValue
                 && dossier.TypeDossier != null
@@ -120,13 +120,16 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
                     dossier.Anomalie == null && dossier.TypeDossier!.Contains("Atp")),
                 NombreRejets = groupe.Count(dossier => dossier.Anomalie != null)
             }
-        ).Select(statistique => new StatistiqueDossierParChemin(
+        ).OrderBy(statistique => statistique.Ett)
+        .ThenBy(statistique => statistique.CheminRepertoire)
+        .ToListAsync(cancellationToken);
+
+        return statistiques.Select(statistique => new StatistiqueDossierParChemin(
             $"{statistique.Ett ?? "Émetteur inconnu"} — {statistique.CheminRepertoire ?? "Chemin non renseigné"}",
             statistique.NombreAf,
             statistique.NombrePro,
             statistique.NombreRejets))
-        .OrderBy(statistique => statistique.Libelle)
-        .ToListAsync(cancellationToken);
+        .ToList();
     }
 
     public async Task<(IReadOnlyList<FichierEnAttente> Elements, int Total)> GetFichiersEnAttenteAsync(
