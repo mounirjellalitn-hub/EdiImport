@@ -76,6 +76,7 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
             from dossier in _context.EdiDossiers.AsNoTracking()
             where dossier.IdImportFichier.HasValue
                 && dossier.TypeDossier != null
+                && dossier.Anomalie == null
                 && (dossier.TypeDossier.Contains("Dossier") || dossier.TypeDossier.Contains("Atp"))
             join fichier in _context.LogEdiImportFichiers.AsNoTracking()
                 on dossier.IdImportFichier equals (int?)fichier.Id
@@ -98,7 +99,7 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
     public async Task<IReadOnlyList<StatistiqueDossierParChemin>> GetDossiersParCheminAsync(
         CancellationToken cancellationToken)
     {
-        var statistiquesParType = await (
+        return await (
             from dossier in _context.EdiDossiers.AsNoTracking()
             where dossier.IdImportFichier.HasValue
                 && dossier.TypeDossier != null
@@ -108,29 +109,24 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
             where fichier.IdCheminSftp.HasValue
             join chemin in _context.CheminSftps.AsNoTracking()
                 on fichier.IdCheminSftp equals (int?)chemin.Id
-            group dossier by new
-            {
-                TypeGlobal = dossier.TypeDossier!.Contains("Dossier") ? "AF" : "PRO",
-                chemin.Ett,
-                chemin.CheminRepertoire
-            } into groupe
+            group dossier by new { chemin.Ett, chemin.CheminRepertoire } into groupe
             select new
             {
-                groupe.Key.TypeGlobal,
                 groupe.Key.Ett,
                 groupe.Key.CheminRepertoire,
-                NombreDossiers = groupe.Count()
+                NombreAf = groupe.Count(dossier =>
+                    dossier.Anomalie == null && dossier.TypeDossier!.Contains("Dossier")),
+                NombrePro = groupe.Count(dossier =>
+                    dossier.Anomalie == null && dossier.TypeDossier!.Contains("Atp")),
+                NombreRejets = groupe.Count(dossier => dossier.Anomalie != null)
             }
-        ).ToListAsync(cancellationToken);
-
-        return statistiquesParType
-            .GroupBy(statistique => new { statistique.Ett, statistique.CheminRepertoire })
-            .Select(groupe => new StatistiqueDossierParChemin(
-                $"{groupe.Key.Ett ?? "Émetteur inconnu"} — {groupe.Key.CheminRepertoire ?? "Chemin non renseigné"}",
-                groupe.Where(statistique => statistique.TypeGlobal == "AF").Sum(statistique => statistique.NombreDossiers),
-                groupe.Where(statistique => statistique.TypeGlobal == "PRO").Sum(statistique => statistique.NombreDossiers)))
-            .OrderBy(statistique => statistique.Libelle)
-            .ToList();
+        ).Select(statistique => new StatistiqueDossierParChemin(
+            $"{statistique.Ett ?? "Émetteur inconnu"} — {statistique.CheminRepertoire ?? "Chemin non renseigné"}",
+            statistique.NombreAf,
+            statistique.NombrePro,
+            statistique.NombreRejets))
+        .OrderBy(statistique => statistique.Libelle)
+        .ToListAsync(cancellationToken);
     }
 
     public async Task<(IReadOnlyList<FichierEnAttente> Elements, int Total)> GetFichiersEnAttenteAsync(
