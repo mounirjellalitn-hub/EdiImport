@@ -51,6 +51,8 @@ public static class EdiImportServiceCollectionExtensions
         services.AddScoped<IEdiSuiviDossiersService, EdiSuiviDossiersService>();
         services.AddScoped<ILogEdiImportFichierRepository, EfLogEdiImportFichierRepository>();
         services.AddScoped<IImportDashboardRepository, EfImportDashboardRepository>();
+        services.AddScoped<ICheminSftpRepository, EfCheminSftpRepository>();
+        services.AddScoped<ICheminSftpExportRepository, EfCheminSftpExportRepository>();
 
         services.AddDbContext<ImportEdiContext>(options =>
             options.UseSqlServer(configuration.GetConnectionString("dbImportEDI")));

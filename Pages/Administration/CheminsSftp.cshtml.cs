@@ -1,16 +1,16 @@
 using System.ComponentModel.DataAnnotations;
+using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Model.Contexts.EdiImport;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 
 namespace EDIImportSOR.Pages.Administration;
 
 public sealed class CheminsSftpModel : PageModel
 {
-    private readonly ImportEdiContext _context;
+    private readonly ICheminSftpRepository _repository;
 
-    public CheminsSftpModel(ImportEdiContext context) => _context = context;
+    public CheminsSftpModel(ICheminSftpRepository repository) => _repository = repository;
 
     public IReadOnlyList<CheminSftp> Chemins { get; private set; } = [];
     public bool OuvrirModale { get; private set; }
@@ -29,28 +29,25 @@ public sealed class CheminsSftpModel : PageModel
             return Page();
         }
 
-        var chemin = await _context.CheminSftps
-            .SingleOrDefaultAsync(element => element.Id == Input.Id, cancellationToken);
-        if (chemin is null) return NotFound();
+        var updated = await _repository.UpdateAsync(new CheminSftp
+        {
+            Id = Input.Id,
+            Ett = Input.Ett,
+            Emetteur = Input.Emetteur,
+            CheminRepertoire = Input.CheminRepertoire,
+            TypeFichier = Input.TypeFichier,
+            CheminRetour = Input.CheminRetour,
+            IndActif = Input.IndActif
+        }, cancellationToken);
+        if (!updated) return NotFound();
 
-        chemin.Ett = Input.Ett;
-        chemin.Emetteur = Input.Emetteur;
-        chemin.CheminRepertoire = Input.CheminRepertoire;
-        chemin.TypeFichier = Input.TypeFichier;
-        chemin.CheminRetour = Input.CheminRetour;
-        chemin.IndActif = Input.IndActif;
-
-        await _context.SaveChangesAsync(cancellationToken);
         TempData["MessageAdministration"] = "Le chemin SFTP a été mis à jour.";
         return RedirectToPage();
     }
 
     private async Task ChargerAsync(CancellationToken cancellationToken)
     {
-        Chemins = await _context.CheminSftps
-            .AsNoTracking()
-            .OrderBy(element => element.Id)
-            .ToListAsync(cancellationToken);
+        Chemins = await _repository.GetAllAsync(cancellationToken);
     }
 }
 

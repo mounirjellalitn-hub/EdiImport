@@ -1,16 +1,16 @@
 using System.ComponentModel.DataAnnotations;
+using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Model.Contexts.EdiImport;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
 
 namespace EDIImportSOR.Pages.Administration;
 
 public sealed class CheminsSftpExportModel : PageModel
 {
-    private readonly ImportEdiContext _context;
+    private readonly ICheminSftpExportRepository _repository;
 
-    public CheminsSftpExportModel(ImportEdiContext context) => _context = context;
+    public CheminsSftpExportModel(ICheminSftpExportRepository repository) => _repository = repository;
 
     public IReadOnlyList<CheminSftpExport> Chemins { get; private set; } = [];
     public bool OuvrirModale { get; private set; }
@@ -29,30 +29,27 @@ public sealed class CheminsSftpExportModel : PageModel
             return Page();
         }
 
-        var chemin = await _context.CheminSftpExports
-            .SingleOrDefaultAsync(element => element.Id == Input.Id, cancellationToken);
-        if (chemin is null) return NotFound();
+        var updated = await _repository.UpdateAsync(new CheminSftpExport
+        {
+            Id = Input.Id,
+            Ett = Input.Ett,
+            Siren = Input.Siren,
+            GroupeFin = Input.GroupeFin,
+            TypeFlux = Input.TypeFlux,
+            CheminRepertoire = Input.CheminRepertoire,
+            TypeFichier = Input.TypeFichier,
+            IndActif = Input.IndActif,
+            IdGroupe = Input.IdGroupe
+        }, cancellationToken);
+        if (!updated) return NotFound();
 
-        chemin.Ett = Input.Ett;
-        chemin.Siren = Input.Siren;
-        chemin.GroupeFin = Input.GroupeFin;
-        chemin.TypeFlux = Input.TypeFlux;
-        chemin.CheminRepertoire = Input.CheminRepertoire;
-        chemin.TypeFichier = Input.TypeFichier;
-        chemin.IndActif = Input.IndActif;
-        chemin.IdGroupe = Input.IdGroupe;
-
-        await _context.SaveChangesAsync(cancellationToken);
         TempData["MessageAdministration"] = "Le chemin SFTP export a été mis à jour.";
         return RedirectToPage();
     }
 
     private async Task ChargerAsync(CancellationToken cancellationToken)
     {
-        Chemins = await _context.CheminSftpExports
-            .AsNoTracking()
-            .OrderBy(element => element.Id)
-            .ToListAsync(cancellationToken);
+        Chemins = await _repository.GetAllAsync(cancellationToken);
     }
 }
 
