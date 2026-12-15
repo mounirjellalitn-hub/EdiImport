@@ -1,0 +1,233 @@
+.nav-dropdown {
+    position: relative;
+}
+
+.nav-dropdown > summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.nav-dropdown > summary::-webkit-details-marker {
+    display: none;
+}
+
+.nav-dropdown > summary::after {
+    display: inline-block;
+    margin-left: 8px;
+    border: 4px solid transparent;
+    border-top-color: currentColor;
+    content: "";
+    transform: translateY(2px);
+}
+
+.nav-submenu {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 6px);
+    left: 0;
+    display: grid;
+    min-width: 220px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    box-shadow: 0 8px 22px rgb(29 70 80 / 12%);
+}
+
+.nav-submenu-link {
+    padding: 10px 12px;
+    border-radius: 7px;
+    color: var(--ink);
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.nav-submenu-link:hover,
+.nav-submenu-link.active {
+    background: #e1f6f3;
+    color: #007f77;
+}
+
+.admin-message {
+    width: fit-content;
+    margin: -12px auto 18px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #e1f6f3;
+    color: #007f77;
+    font-size: 14px;
+}
+
+.admin-table {
+    min-width: 820px;
+}
+
+.admin-table tbody tr.admin-edit-row {
+    cursor: pointer;
+}
+
+.admin-path {
+    min-width: 220px;
+    max-width: 360px;
+    overflow-wrap: anywhere;
+}
+
+.admin-row-button {
+    padding: 4px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: #007f77;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 750;
+}
+
+.admin-row-button:hover {
+    background: #e1f6f3;
+}
+
+.admin-dialog {
+    width: min(680px, calc(100% - 28px));
+    max-width: 680px;
+    max-height: min(90vh, 820px);
+    padding: 0;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 20px 60px rgb(14 43 48 / 25%);
+}
+
+.admin-dialog::backdrop {
+    background: rgb(18 43 48 / 48%);
+    backdrop-filter: blur(2px);
+}
+
+.admin-form {
+    padding: 24px;
+}
+
+.admin-dialog-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.admin-dialog-heading h2 {
+    font-size: 20px;
+}
+
+.admin-dialog-kicker {
+    margin: 0 0 5px;
+    color: var(--akto-teal-dark);
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.admin-close {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 24px;
+    line-height: 1;
+}
+
+.admin-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.admin-form-grid label {
+    display: grid;
+    gap: 7px;
+    color: var(--akto-petrol);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.admin-form-grid input,
+.admin-form-grid select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid #d5e2e0;
+    border-radius: 8px;
+    background: white;
+    color: var(--ink);
+    font: inherit;
+    font-weight: 400;
+}
+
+.admin-form-grid input:focus,
+.admin-form-grid select:focus {
+    border-color: var(--akto-teal);
+    outline: 3px solid rgb(0 169 157 / 16%);
+}
+
+.admin-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 24px;
+}
+
+.admin-button {
+    min-height: 42px;
+    padding: 0 15px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.admin-button-primary {
+    background: var(--akto-teal);
+    color: white;
+}
+
+.admin-button-primary:hover {
+    background: var(--akto-teal-dark);
+}
+
+.admin-button-secondary {
+    border-color: var(--line);
+    background: white;
+    color: var(--ink);
+}
+
+.admin-validation-summary {
+    margin: 0 0 16px;
+    color: #b44532;
+    font-size: 13px;
+}
+
+.admin-validation-summary:empty {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    .nav-dropdown { align-self: flex-start; }
+    .nav-submenu { min-width: 200px; }
+    .admin-form { padding: 20px; }
+}
+
+@media (max-width: 480px) {
+    .admin-form-grid { grid-template-columns: 1fr; }
+    .admin-dialog-actions { flex-direction: column-reverse; }
+    .admin-button { width: 100%; }
+}

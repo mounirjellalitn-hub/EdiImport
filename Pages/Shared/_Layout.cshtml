@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/folder-kpi.css" />
     <link rel="stylesheet" href="/layout.css" />
+    <link rel="stylesheet" href="/administration.css" />
 </head>
 <body>
     <header class="topbar">
@@ -21,6 +22,13 @@
             <nav class="main-navigation" aria-label="Navigation principale">
                 <a href="/" class="nav-link @(currentPath == "/" ? "active" : null)" aria-current="@(currentPath == "/" ? "page" : null)">Accueil</a>
                 <a href="/fichiers-en-attente" class="nav-link @(currentPath.StartsWith("/fichiers-en-attente", StringComparison.OrdinalIgnoreCase) ? "active" : null)" aria-current="@(currentPath.StartsWith("/fichiers-en-attente", StringComparison.OrdinalIgnoreCase) ? "page" : null)">Fichiers en attente</a>
+                <details class="nav-dropdown" @(currentPath.StartsWith("/administration", StringComparison.OrdinalIgnoreCase) ? "open" : null)>
+                    <summary class="nav-link @(currentPath.StartsWith("/administration", StringComparison.OrdinalIgnoreCase) ? "active" : null)">Administration</summary>
+                    <div class="nav-submenu">
+                        <a href="/administration/chemins-sftp" class="nav-submenu-link @(currentPath.Equals("/administration/chemins-sftp", StringComparison.OrdinalIgnoreCase) ? "active" : null)" aria-current="@(currentPath.Equals("/administration/chemins-sftp", StringComparison.OrdinalIgnoreCase) ? "page" : null)">Chemin Sftp</a>
+                        <a href="/administration/chemins-sftp-export" class="nav-submenu-link @(currentPath.Equals("/administration/chemins-sftp-export", StringComparison.OrdinalIgnoreCase) ? "active" : null)" aria-current="@(currentPath.Equals("/administration/chemins-sftp-export", StringComparison.OrdinalIgnoreCase) ? "page" : null)">Chemin sftp export</a>
+                    </div>
+                </details>
                 <a href="/hangfire" class="nav-link" target="_blank" rel="noopener noreferrer">Hangfire</a>
             </nav>
         </div>

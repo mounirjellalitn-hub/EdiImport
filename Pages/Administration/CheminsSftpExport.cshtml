@@ -1,0 +1,99 @@
+@page "/administration/chemins-sftp-export"
+@model EDIImportSOR.Pages.Administration.CheminsSftpExportModel
+
+@{
+    ViewData["Title"] = "Chemin sftp export";
+}
+
+<main>
+    <section class="intro" aria-labelledby="page-title">
+        <h1 id="page-title" class="eyebrow">Chemin sftp export</h1>
+        <p class="subtitle">Sélectionnez un chemin pour consulter ou modifier sa configuration.</p>
+    </section>
+
+    @if (TempData["MessageAdministration"] is string message)
+    {
+        <p class="admin-message" role="status">@message</p>
+    }
+
+    <section class="panel" aria-label="Liste des chemins SFTP export">
+        <div class="table-container">
+            <table class="pending-files-table admin-table">
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Ett</th>
+                        <th scope="col">Siren</th>
+                        <th scope="col">Groupe financier</th>
+                        <th scope="col">Type flux</th>
+                        <th scope="col">Chemin répertoire</th>
+                        <th scope="col">Type fichier</th>
+                        <th scope="col">Actif</th>
+                        <th scope="col">ID groupe</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Chemins.Count == 0)
+                    {
+                        <tr><td colspan="9" class="empty-table">Aucun chemin SFTP export.</td></tr>
+                    }
+                    else
+                    {
+                        foreach (var chemin in Model.Chemins)
+                        {
+                            <tr class="admin-edit-row" data-edit-row data-id="@chemin.Id" data-ett="@chemin.Ett" data-siren="@chemin.Siren" data-groupe-fin="@chemin.GroupeFin" data-type-flux="@chemin.TypeFlux" data-chemin-repertoire="@chemin.CheminRepertoire" data-type-fichier="@chemin.TypeFichier" data-ind-actif="@(chemin.IndActif?.ToString().ToLowerInvariant() ?? "")" data-id-groupe="@(chemin.IdGroupe?.ToString() ?? "")">
+                                <td><button class="admin-row-button" type="button" data-edit-trigger aria-label="Modifier le chemin SFTP export @chemin.Id">@chemin.Id</button></td>
+                                <td>@(chemin.Ett ?? "—")</td>
+                                <td>@(chemin.Siren ?? "—")</td>
+                                <td>@(chemin.GroupeFin ?? "—")</td>
+                                <td>@(chemin.TypeFlux ?? "—")</td>
+                                <td class="admin-path">@(chemin.CheminRepertoire ?? "—")</td>
+                                <td>@(chemin.TypeFichier ?? "—")</td>
+                                <td>@(chemin.IndActif switch { true => "Oui", false => "Non", null => "—" })</td>
+                                <td>@(chemin.IdGroupe?.ToString() ?? "—")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<dialog class="admin-dialog" data-edit-dialog data-open-on-load="@Model.OuvrirModale.ToString().ToLowerInvariant()" aria-labelledby="dialog-title">
+    <form method="post" class="admin-form">
+        <div class="admin-dialog-heading">
+            <div>
+                <p class="admin-dialog-kicker">Administration</p>
+                <h2 id="dialog-title">Modifier le chemin SFTP export</h2>
+            </div>
+            <button type="button" class="admin-close" data-close-dialog aria-label="Fermer">×</button>
+        </div>
+        <div asp-validation-summary="All" class="admin-validation-summary"></div>
+        <input asp-for="Input.Id" type="hidden" data-edit-field="id" />
+        <div class="admin-form-grid">
+            <label asp-for="Input.Ett">Ett<input asp-for="Input.Ett" data-edit-field="ett" /></label>
+            <label asp-for="Input.Siren">Siren<input asp-for="Input.Siren" data-edit-field="siren" /></label>
+            <label asp-for="Input.GroupeFin">Groupe financier<input asp-for="Input.GroupeFin" data-edit-field="groupeFin" /></label>
+            <label asp-for="Input.TypeFlux">Type flux<input asp-for="Input.TypeFlux" data-edit-field="typeFlux" /></label>
+            <label asp-for="Input.CheminRepertoire">Chemin répertoire<input asp-for="Input.CheminRepertoire" data-edit-field="cheminRepertoire" /></label>
+            <label asp-for="Input.TypeFichier">Type fichier<input asp-for="Input.TypeFichier" data-edit-field="typeFichier" /></label>
+            <label asp-for="Input.IndActif">Actif
+                <select asp-for="Input.IndActif" data-edit-field="indActif">
+                    <option value="">Non renseigné</option>
+                    <option value="true">Oui</option>
+                    <option value="false">Non</option>
+                </select>
+            </label>
+            <label asp-for="Input.IdGroupe">ID groupe<input asp-for="Input.IdGroupe" type="number" data-edit-field="idGroupe" /></label>
+        </div>
+        <div class="admin-dialog-actions">
+            <button type="button" class="admin-button admin-button-secondary" data-close-dialog>Annuler</button>
+            <button type="submit" class="admin-button admin-button-primary">Enregistrer</button>
+        </div>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script src="/administration.js" defer></script>
+}
