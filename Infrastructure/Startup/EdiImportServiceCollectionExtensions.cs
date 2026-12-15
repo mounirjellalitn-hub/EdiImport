@@ -51,6 +51,7 @@ public static class EdiImportServiceCollectionExtensions
         services.AddScoped<IEdiSuiviDossiersService, EdiSuiviDossiersService>();
         services.AddScoped<ILogEdiImportFichierRepository, EfLogEdiImportFichierRepository>();
         services.AddScoped<IImportDashboardRepository, EfImportDashboardRepository>();
+        services.AddScoped<IEdiDossierRepository, EfEdiDossierRepository>();
         services.AddScoped<ICheminSftpRepository, EfCheminSftpRepository>();
         services.AddScoped<ICheminSftpExportRepository, EfCheminSftpExportRepository>();
 

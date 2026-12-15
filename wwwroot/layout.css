@@ -134,6 +134,69 @@
     text-align: center;
 }
 
+.edi-dossiers-filters {
+    padding: 20px 24px;
+}
+
+.edi-dossiers-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    gap: 10px 14px;
+}
+
+.edi-dossiers-filter-grid > div {
+    display: grid;
+    gap: 7px;
+}
+
+.edi-dossiers-filter-grid label {
+    color: var(--akto-petrol);
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.edi-dossiers-filter-grid input,
+.edi-dossiers-filter-grid select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid #d5e2e0;
+    border-radius: 8px;
+    background: white;
+    color: var(--ink);
+    font: inherit;
+}
+
+.edi-dossiers-filter-grid input:focus,
+.edi-dossiers-filter-grid select:focus {
+    border-color: var(--akto-teal);
+    outline: 3px solid rgb(0 169 157 / 16%);
+}
+
+.edi-dossiers-filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 18px;
+}
+
+.edi-dossiers-filter-actions a {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+}
+
+.edi-dossiers-table {
+    min-width: 980px;
+}
+
+.edi-dossiers-anomaly {
+    min-width: 220px;
+    max-width: 420px;
+    overflow-wrap: anywhere;
+}
+
 .status-badge {
     display: inline-block;
     min-width: 48px;
@@ -196,6 +259,10 @@
     .main-navigation .nav-submenu {
         min-width: min(240px, calc(100vw - 28px));
     }
+    .edi-dossiers-filters { padding: 18px; }
+    .edi-dossiers-filter-grid { grid-template-columns: 1fr; }
+    .edi-dossiers-filter-actions { flex-direction: column; }
+    .edi-dossiers-filter-actions > * { justify-content: center; }
     .pending-files-table th,
     .pending-files-table td { padding: 12px; }
 }
