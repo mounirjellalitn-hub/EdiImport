@@ -2,10 +2,12 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
 
 namespace EDIImportSOR.Model.Contexts.EdiImport;
 
 [Table("EDI_SUIVI_FICHIER")]
+[Index(nameof(IdImportFichier), IsUnique = true)]
 public partial class EdiSuiviFichier
 {
     [Key]
@@ -15,9 +17,6 @@ public partial class EdiSuiviFichier
     public Guid IdExecution { get; set; }
     public DateTime DateAnalyse { get; set; }
 
-    // Origine du fichier
-    public string? Ett { get; set; }
-    public bool? CheminActif { get; set; }          // état du chemin au moment de l'analyse
     [ForeignKey(nameof(IdImportFichierNavigation))]
     public int IdImportFichier { get; set; }
     public virtual LogEdiImportFichier IdImportFichierNavigation { get; set; } = null!;
@@ -25,8 +24,7 @@ public partial class EdiSuiviFichier
     // Volumétrie
     public int NombreDossiersAf { get; set; }       // balises ReferenceETT
     public int NombreDossiersPro { get; set; }      // balises ReferenceAtp
-    public int NombreDossiersImportes { get; set; } // lignes EdiDossier déjà créées pour ce fichier
-    public bool IndFichierTraite { get; set; }      // étape ImportDossier terminée
+    public bool IndFichierImporte { get; set; }
     public long? TailleFichier { get; set; }
     public DateTime? DateModificationFichier { get; set; } // seulement si SftpFileEntry l'expose
 

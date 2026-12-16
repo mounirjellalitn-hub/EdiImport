@@ -288,17 +288,11 @@ namespace EDIImportSOR.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<bool?>("CheminActif")
-                        .HasColumnType("bit");
-
                     b.Property<DateTime>("DateAnalyse")
                         .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("DateModificationFichier")
                         .HasColumnType("datetime2");
-
-                    b.Property<string>("Ett")
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("IdExecution")
                         .HasColumnType("uniqueidentifier");
@@ -309,16 +303,13 @@ namespace EDIImportSOR.Migrations
                     b.Property<bool>("IndErreurLecture")
                         .HasColumnType("bit");
 
-                    b.Property<bool>("IndFichierTraite")
+                    b.Property<bool>("IndFichierImporte")
                         .HasColumnType("bit");
 
                     b.Property<string>("MessageErreur")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("NombreDossiersAf")
-                        .HasColumnType("int");
-
-                    b.Property<int>("NombreDossiersImportes")
                         .HasColumnType("int");
 
                     b.Property<int>("NombreDossiersPro")
@@ -329,7 +320,8 @@ namespace EDIImportSOR.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("IdImportFichier");
+                    b.HasIndex("IdImportFichier")
+                        .IsUnique();
 
                     b.ToTable("EDI_SUIVI_FICHIER");
                 });

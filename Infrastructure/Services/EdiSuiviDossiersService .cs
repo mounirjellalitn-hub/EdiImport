@@ -1,7 +1,6 @@
 using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Core.Xml;
 using EDIImportSOR.Model.Contexts.EdiImport;
-using EDIImportSOR.Model.Enums;
 using Hangfire;
 using System.Text.RegularExpressions;
 using System.Xml;
@@ -56,7 +55,7 @@ public sealed class EdiSuiviDossiersService : IEdiSuiviDossiersService
                 foreach (var fichier in fichiers)
                 {
                     var filePath = repertoire.EndsWith("/") ? repertoire + fichier.Name : repertoire + "/" + fichier.Name;
-                    AnalyserFichier(sftp, chemin, filePath, idExecution, dateAnalyse);
+                    AnalyserFichier(sftp, filePath, idExecution, dateAnalyse);
                 }
             }
             catch (Exception ex)
@@ -68,29 +67,34 @@ public sealed class EdiSuiviDossiersService : IEdiSuiviDossiersService
     }
 
 
-    private void AnalyserFichier(ISftpSession sftp, CheminSftp chemin, string filePath,
+    private void AnalyserFichier(ISftpSession sftp, string filePath,
                                  Guid idExecution, DateTime dateAnalyse)
     {
-        var suivi = new EdiSuiviFichier
+        var fichierImport = _logFichierRepository.GetOrCreate(filePath);
+        var suivi = _context.EdiSuiviFichiers.Local
+            .FirstOrDefault(x => x.IdImportFichierNavigation == fichierImport);
+
+        if (suivi is null && fichierImport.Id != 0)
         {
-            IdExecution = idExecution,
-            DateAnalyse = dateAnalyse,
-            Ett = chemin.Ett,
-            CheminActif = chemin.IndActif,
-            IdImportFichierNavigation = _logFichierRepository.GetOrCreate(filePath)
+            suivi = _context.EdiSuiviFichiers
+                .FirstOrDefault(x => x.IdImportFichier == fichierImport.Id);
+        }
+
+        suivi ??= new EdiSuiviFichier
+        {
+            IdImportFichierNavigation = fichierImport
         };
+
+        suivi.IdExecution = idExecution;
+        suivi.DateAnalyse = dateAnalyse;
+        suivi.IndErreurLecture = false;
+        suivi.MessageErreur = null;
 
         try
         {
             var (af, pro) = CompterDossiers(sftp, filePath);
             suivi.NombreDossiersAf = af;
             suivi.NombreDossiersPro = pro;
-            suivi.NombreDossiersImportes = _context.EdiDossiers.Count(d => d.IdImportFichierNavigation != null && d.IdImportFichierNavigation.NomFichier == filePath);
-            suivi.IndFichierTraite = _context.LogEdiImportFichiers
-                .Join(_context.LogEdiImportEtapes, f => f.Id, e => e.IdImportFichier, (f, e) => new { f, e })
-                .Any(x => x.f.NomFichier == filePath
-                          && x.e.NomEtape == NomEtapeEnum.ImportDossier.ToString()
-                          && x.e.StatutEtape == StatutEtapeEnum.Completed.ToString());
         }
         catch (Exception ex)
         {
@@ -98,7 +102,10 @@ public sealed class EdiSuiviDossiersService : IEdiSuiviDossiersService
             suivi.MessageErreur = ex.Message.Length > 2000 ? ex.Message[..2000] : ex.Message;
         }
 
-        _context.EdiSuiviFichiers.Add(suivi);
+        if (suivi.Id == 0 && !_context.EdiSuiviFichiers.Local.Contains(suivi))
+        {
+            _context.EdiSuiviFichiers.Add(suivi);
+        }
     }
 
     private static (int Af, int Pro) CompterDossiers(ISftpSession sftp, string filePath)

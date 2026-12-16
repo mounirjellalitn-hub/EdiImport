@@ -145,13 +145,15 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
 
         var requete = _context.EdiSuiviFichiers
             .AsNoTracking()
-            .Where(fichier => !fichier.IndFichierTraite);
+            .Where(fichier => !fichier.IndFichierImporte);
 
         var ettFiltre = ett?.Trim();
         if (!string.IsNullOrEmpty(ettFiltre))
         {
             requete = requete.Where(fichier =>
-                fichier.Ett != null && fichier.Ett.Contains(ettFiltre));
+                fichier.IdImportFichierNavigation.IdCheminSftpNavigation != null
+                && fichier.IdImportFichierNavigation.IdCheminSftpNavigation.Ett != null
+                && fichier.IdImportFichierNavigation.IdCheminSftpNavigation.Ett.Contains(ettFiltre));
         }
 
         if (typeDossier == "AF")
@@ -179,7 +181,9 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(fichier => new FichierEnAttente(
-                fichier.Ett,
+                fichier.IdImportFichierNavigation.IdCheminSftpNavigation != null
+                    ? fichier.IdImportFichierNavigation.IdCheminSftpNavigation.Ett
+                    : null,
                 fichier.IdImportFichierNavigation.NomFichier,
                 fichier.NombreDossiersAf,
                 fichier.NombreDossiersPro,

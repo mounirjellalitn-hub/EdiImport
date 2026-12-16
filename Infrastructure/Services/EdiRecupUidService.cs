@@ -246,6 +246,19 @@ public sealed class EdiRecupUidService : IEdiRecupUidService
                         ediDossier.IndTraiteDr = true;
                         _contextImportEdi.Update(ediDossier);
                     }
+
+                    if (logFichier is not null)
+                    {
+                        var suiviFichier = _contextImportEdi.EdiSuiviFichiers.Local
+                            .FirstOrDefault(x => x.IdImportFichier == logFichier.Id)
+                            ?? _contextImportEdi.EdiSuiviFichiers
+                                .FirstOrDefault(x => x.IdImportFichier == logFichier.Id);
+
+                        if (suiviFichier is not null)
+                        {
+                            suiviFichier.IndFichierImporte = true;
+                        }
+                    }
                 }
                 else
                 {
