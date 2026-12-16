@@ -1,9 +1,200 @@
 @page "/edi-dossiers"
 @model EDIImportSOR.Pages.EdiDossiersModel
+@using Microsoft.AspNetCore.WebUtilities
 
 @{
     ViewData["Title"] = "EDI dossiers";
+
+    var filtresActifs = new[]
+    {
+        Model.Ett, Model.CodeDossierSor, Model.RefEttDossier,
+        Model.TypeDossier, Model.Anomalie, Model.NomFichier
+    }.Count(v => !string.IsNullOrWhiteSpace(v));
+
+    // URL d'une page donnée en conservant les filtres
+    string PageHref(int pageNumber)
+    {
+        var query = new Dictionary<string, string?>
+        {
+            ["page"] = pageNumber.ToString(),
+            ["Ett"] = Model.Ett,
+            ["CodeDossierSor"] = Model.CodeDossierSor,
+            ["RefEttDossier"] = Model.RefEttDossier,
+            ["TypeDossier"] = Model.TypeDossier,
+            ["Anomalie"] = Model.Anomalie,
+            ["NomFichier"] = Model.NomFichier
+        }
+        .Where(kv => !string.IsNullOrWhiteSpace(kv.Value))
+        .ToDictionary(kv => kv.Key, kv => kv.Value);
+
+        return QueryHelpers.AddQueryString(Request.PathBase + Request.Path, query);
+    }
+
+    // Pages affichées : 1 … n-1 n n+1 … dernière (0 = points de suspension)
+    var pages = new List<int>();
+    for (var p = 1; p <= Model.TotalPages; p++)
+    {
+        if (Model.TotalPages <= 7 || p == 1 || p == Model.TotalPages || Math.Abs(p - Model.CurrentPage) <= 1)
+        {
+            pages.Add(p);
+        }
+        else if (pages[^1] != 0)
+        {
+            pages.Add(0);
+        }
+    }
 }
+
+<style>
+    /* ---------- Filtres EDI dossiers ---------- */
+    .edi-dossiers-filters-heading {
+        background: #f7faf9;
+    }
+
+    .edi-dossiers-filters-badge {
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: #e1f6f3;
+        color: #007f77;
+        font-size: 12px;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .edi-dossiers-filters {
+        margin: 0;
+    }
+
+    /* 6 champs = 2 lignes de 3 */
+    .edi-dossiers-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px 22px;
+        padding: 24px;
+    }
+
+        .edi-dossiers-filter-grid > div {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .edi-dossiers-filter-grid label {
+            color: #1d4650;
+            font-size: 11px;
+            font-weight: 750;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        .edi-dossiers-filter-grid input,
+        .edi-dossiers-filter-grid select {
+            width: 100%;
+            height: 44px;
+            padding: 0 14px;
+            border: 1px solid #d5e2e0;
+            border-radius: 10px;
+            background-color: #fff;
+            color: #203b42;
+            font: inherit;
+            font-size: 14px;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+
+        .edi-dossiers-filter-grid select {
+            padding-right: 36px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23647a7f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-position: right 14px center;
+            background-repeat: no-repeat;
+            cursor: pointer;
+        }
+
+        .edi-dossiers-filter-grid input::placeholder {
+            color: #9db0b3;
+        }
+
+        .edi-dossiers-filter-grid input:hover,
+        .edi-dossiers-filter-grid select:hover {
+            border-color: #b4cdca;
+        }
+
+        .edi-dossiers-filter-grid input:focus,
+        .edi-dossiers-filter-grid select:focus {
+            border-color: #00a99d;
+            outline: 0;
+            box-shadow: 0 0 0 4px rgb(0 169 157 / 15%);
+        }
+
+    .edi-dossiers-filter-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 14px 24px;
+        border-top: 1px solid #e2ecea;
+        background: #f7faf9;
+    }
+
+        .edi-dossiers-filter-actions .admin-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 0 22px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            cursor: pointer;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: background .15s ease, border-color .15s ease, color .15s ease;
+        }
+
+        .edi-dossiers-filter-actions .admin-button-primary {
+            background: #00a99d;
+            color: #fff;
+        }
+
+            .edi-dossiers-filter-actions .admin-button-primary:hover {
+                background: #008f86;
+            }
+
+        .edi-dossiers-filter-actions .admin-button-secondary {
+            border-color: #d5e2e0;
+            background: #fff;
+            color: #203b42;
+        }
+
+            .edi-dossiers-filter-actions .admin-button-secondary:hover {
+                border-color: #00a99d;
+                color: #007f77;
+            }
+
+    @@media (max-width: 860px) {
+        .edi-dossiers-filter-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 560px) {
+        .edi-dossiers-filter-grid {
+            grid-template-columns: 1fr;
+            padding: 18px;
+        }
+
+        .edi-dossiers-filter-actions {
+            flex-direction: column-reverse;
+            padding: 14px 18px;
+        }
+
+            .edi-dossiers-filter-actions .admin-button {
+                width: 100%;
+            }
+    }
+</style>
 
 <main>
     <section class="intro" aria-labelledby="page-title">
@@ -12,19 +203,30 @@
     </section>
 
     <section class="panel" aria-label="Filtres des dossiers EDI">
+        <div class="panel-heading edi-dossiers-filters-heading">
+            <div>
+                <h2>Filtres</h2>
+                <p class="panel-subtitle">Affinez la liste des dossiers</p>
+            </div>
+            @if (filtresActifs > 0)
+            {
+                <span class="edi-dossiers-filters-badge">@filtresActifs filtre(s) actif(s)</span>
+            }
+        </div>
+
         <form method="get" class="edi-dossiers-filters">
             <div class="edi-dossiers-filter-grid">
                 <div>
                     <label for="ett">ETT</label>
-                    <input id="ett" name="Ett" value="@Model.Ett" />
+                    <input id="ett" name="Ett" value="@Model.Ett" placeholder="Ex. nom de l'ETT" autocomplete="off" />
                 </div>
                 <div>
                     <label for="codeDossierSor">Code dossier SOR</label>
-                    <input id="codeDossierSor" name="CodeDossierSor" value="@Model.CodeDossierSor" />
+                    <input id="codeDossierSor" name="CodeDossierSor" value="@Model.CodeDossierSor" placeholder="Code SOR" autocomplete="off" />
                 </div>
                 <div>
                     <label for="refEttDossier">Référence dossier ETT</label>
-                    <input id="refEttDossier" name="RefEttDossier" value="@Model.RefEttDossier" />
+                    <input id="refEttDossier" name="RefEttDossier" value="@Model.RefEttDossier" placeholder="Référence ETT" autocomplete="off" />
                 </div>
                 <div>
                     <label for="typeDossier">Type dossier</label>
@@ -36,16 +238,16 @@
                 </div>
                 <div>
                     <label for="anomalie">Anomalie</label>
-                    <input id="anomalie" name="Anomalie" value="@Model.Anomalie" />
+                    <input id="anomalie" name="Anomalie" value="@Model.Anomalie" placeholder="Texte de l'anomalie" autocomplete="off" />
                 </div>
                 <div>
                     <label for="nomFichier">Nom du fichier</label>
-                    <input id="nomFichier" name="NomFichier" value="@Model.NomFichier" />
+                    <input id="nomFichier" name="NomFichier" value="@Model.NomFichier" placeholder="Nom du fichier" autocomplete="off" />
                 </div>
             </div>
             <div class="edi-dossiers-filter-actions">
-                <button class="admin-button admin-button-primary" type="submit">Filtrer</button>
                 <a class="admin-button admin-button-secondary" asp-page="/EdiDossiers">Réinitialiser</a>
+                <button class="admin-button admin-button-primary" type="submit">Filtrer</button>
             </div>
         </form>
     </section>
@@ -89,61 +291,46 @@
         @if (Model.TotalPages > 1)
         {
             <nav class="pagination" aria-label="Pagination des dossiers EDI">
-                @if (Model.CurrentPage > 1)
-                {
-                    <a class="pagination-link"
-                       asp-page="/EdiDossiers"
-                       asp-route-page="@(Model.CurrentPage - 1)"
-                       asp-route-ett="@Model.Ett"
-                       asp-route-codeDossierSor="@Model.CodeDossierSor"
-                       asp-route-refEttDossier="@Model.RefEttDossier"
-                       asp-route-typeDossier="@Model.TypeDossier"
-                       asp-route-anomalie="@Model.Anomalie"
-                       asp-route-nomFichier="@Model.NomFichier"
-                       rel="prev">Précédent</a>
-                }
-                else
-                {
-                    <span class="pagination-link disabled" aria-disabled="true">Précédent</span>
-                }
+                <p class="pagination-info">
+                    Page <strong>@Model.CurrentPage</strong> sur <strong>@Model.TotalPages</strong>
+                    · @Model.Total dossier(s)
+                </p>
 
-                @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
-                {
-                    if (pageNumber == Model.CurrentPage)
+                <div class="pagination-controls">
+                    @if (Model.CurrentPage > 1)
                     {
-                        <span class="pagination-link active" aria-current="page">@pageNumber</span>
+                        <a class="pagination-link" href="@PageHref(Model.CurrentPage - 1)" rel="prev">‹ Précédent</a>
                     }
                     else
                     {
-                        <a class="pagination-link"
-                           asp-page="/EdiDossiers"
-                           asp-route-page="@pageNumber"
-                           asp-route-ett="@Model.Ett"
-                           asp-route-codeDossierSor="@Model.CodeDossierSor"
-                           asp-route-refEttDossier="@Model.RefEttDossier"
-                           asp-route-typeDossier="@Model.TypeDossier"
-                           asp-route-anomalie="@Model.Anomalie"
-                           asp-route-nomFichier="@Model.NomFichier">@pageNumber</a>
+                        <span class="pagination-link disabled" aria-disabled="true">‹ Précédent</span>
                     }
-                }
 
-                @if (Model.CurrentPage < Model.TotalPages)
-                {
-                    <a class="pagination-link"
-                       asp-page="/EdiDossiers"
-                       asp-route-page="@(Model.CurrentPage + 1)"
-                       asp-route-ett="@Model.Ett"
-                       asp-route-codeDossierSor="@Model.CodeDossierSor"
-                       asp-route-refEttDossier="@Model.RefEttDossier"
-                       asp-route-typeDossier="@Model.TypeDossier"
-                       asp-route-anomalie="@Model.Anomalie"
-                       asp-route-nomFichier="@Model.NomFichier"
-                       rel="next">Suivant</a>
-                }
-                else
-                {
-                    <span class="pagination-link disabled" aria-disabled="true">Suivant</span>
-                }
+                    @foreach (var pageNumber in pages)
+                    {
+                        if (pageNumber == 0)
+                        {
+                            <span class="pagination-ellipsis" aria-hidden="true">…</span>
+                        }
+                        else if (pageNumber == Model.CurrentPage)
+                        {
+                            <span class="pagination-link pagination-number active" aria-current="page">@pageNumber</span>
+                        }
+                        else
+                        {
+                            <a class="pagination-link pagination-number" href="@PageHref(pageNumber)">@pageNumber</a>
+                        }
+                    }
+
+                    @if (Model.CurrentPage < Model.TotalPages)
+                    {
+                        <a class="pagination-link" href="@PageHref(Model.CurrentPage + 1)" rel="next">Suivant ›</a>
+                    }
+                    else
+                    {
+                        <span class="pagination-link disabled" aria-disabled="true">Suivant ›</span>
+                    }
+                </div>
             </nav>
         }
     </section>
