@@ -243,16 +243,16 @@
                     <input id="anomalie" name="Anomalie" value="@Model.Anomalie" placeholder="Texte de l'anomalie" autocomplete="off" />
                 </div>
                 <div>
-                    <label for="nomFichier">Nom du fichier</label>
-                    <input id="nomFichier" name="NomFichier" value="@Model.NomFichier" placeholder="Nom du fichier" autocomplete="off" />
-                </div>
-                <div>
                     <label for="rejete">Rejeté</label>
                     <select id="rejete" name="Rejete">
                         <option value="" selected="@(!Model.Rejete.HasValue)">Tous</option>
                         <option value="true" selected="@(Model.Rejete == true)">Oui</option>
                         <option value="false" selected="@(Model.Rejete == false)">Non</option>
                     </select>
+                </div>
+                <div>
+                    <label for="nomFichier">Nom du fichier</label>
+                    <input id="nomFichier" name="NomFichier" value="@Model.NomFichier" placeholder="Nom du fichier" autocomplete="off" />
                 </div>
             </div>
             <div class="edi-dossiers-filter-actions">
