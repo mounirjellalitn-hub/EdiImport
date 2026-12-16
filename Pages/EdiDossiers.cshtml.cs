@@ -31,6 +31,9 @@ public sealed class EdiDossiersModel : PageModel
     [BindProperty(SupportsGet = true)]
     public string? NomFichier { get; set; }
 
+    [BindProperty(SupportsGet = true)]
+    public bool? Rejete { get; set; }
+
     public int CurrentPage { get; private set; } = 1;
     public IReadOnlyList<EdiDossierListeItem> Dossiers { get; private set; } = [];
     public int Total { get; private set; }
@@ -45,7 +48,8 @@ public sealed class EdiDossiersModel : PageModel
             RefEttDossier,
             TypeDossier,
             Anomalie,
-            NomFichier);
+            NomFichier,
+            Rejete);
 
         var result = await _repository.GetDossiersAsync(
             filtre, requestedPage, PageSize, cancellationToken);

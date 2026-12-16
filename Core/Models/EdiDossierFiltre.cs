@@ -6,4 +6,5 @@ public sealed record EdiDossierFiltre(
     string? RefEttDossier,
     string? TypeDossier,
     string? Anomalie,
-    string? NomFichier);
+    string? NomFichier,
+    bool? Rejete);

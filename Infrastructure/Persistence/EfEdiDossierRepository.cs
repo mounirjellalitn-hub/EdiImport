@@ -63,6 +63,15 @@ public sealed class EfEdiDossierRepository : IEdiDossierRepository
                 dossier.TypeDossier!.Contains("Atp") && !dossier.TypeDossier.Contains("Dossier"));
         }
 
+        if (filtre.Rejete == true)
+        {
+            requete = requete.Where(dossier => dossier.Anomalie != null);
+        }
+        else if (filtre.Rejete == false)
+        {
+            requete = requete.Where(dossier => dossier.Anomalie == null);
+        }
+
         var anomalie = filtre.Anomalie?.Trim();
         if (!string.IsNullOrEmpty(anomalie))
         {
