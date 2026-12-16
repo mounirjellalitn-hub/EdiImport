@@ -20,6 +20,19 @@
 
         return QueryHelpers.AddQueryString(Request.PathBase + Request.Path, query);
     }
+
+    var pages = new List<int>();
+    for (var p = 1; p <= Model.TotalPages; p++)
+    {
+        if (Model.TotalPages <= 7 || p == 1 || p == Model.TotalPages || Math.Abs(p - Model.CurrentPage) <= 1)
+        {
+            pages.Add(p);
+        }
+        else if (pages[^1] != 0)
+        {
+            pages.Add(0);
+        }
+    }
 }
 
 <style>
@@ -177,35 +190,46 @@
         @if (Model.TotalPages > 1)
         {
             <nav class="pagination" aria-label="Pagination des fichiers en attente">
-                @if (Model.CurrentPage > 1)
-                {
-                    <a class="pagination-link" href="@PageHref(Model.CurrentPage - 1)" rel="prev">Précédent</a>
-                }
-                else
-                {
-                    <span class="pagination-link disabled" aria-disabled="true">Précédent</span>
-                }
+                <p class="pagination-info">
+                    Page <strong>@Model.CurrentPage</strong> sur <strong>@Model.TotalPages</strong>
+                    · @Model.Total fichier(s)
+                </p>
 
-                @for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
-                {
-                    if (pageNumber == Model.CurrentPage)
+                <div class="pagination-controls">
+                    @if (Model.CurrentPage > 1)
                     {
-                        <span class="pagination-link active" aria-current="page">@pageNumber</span>
+                        <a class="pagination-link" href="@PageHref(Model.CurrentPage - 1)" rel="prev">‹ Précédent</a>
                     }
                     else
                     {
-                        <a class="pagination-link" href="@PageHref(pageNumber)">@pageNumber</a>
+                        <span class="pagination-link disabled" aria-disabled="true">‹ Précédent</span>
                     }
-                }
 
-                @if (Model.CurrentPage < Model.TotalPages)
-                {
-                    <a class="pagination-link" href="@PageHref(Model.CurrentPage + 1)" rel="next">Suivant</a>
-                }
-                else
-                {
-                    <span class="pagination-link disabled" aria-disabled="true">Suivant</span>
-                }
+                    @foreach (var pageNumber in pages)
+                    {
+                        if (pageNumber == 0)
+                        {
+                            <span class="pagination-ellipsis" aria-hidden="true">…</span>
+                        }
+                        else if (pageNumber == Model.CurrentPage)
+                        {
+                            <span class="pagination-link pagination-number active" aria-current="page">@pageNumber</span>
+                        }
+                        else
+                        {
+                            <a class="pagination-link pagination-number" href="@PageHref(pageNumber)">@pageNumber</a>
+                        }
+                    }
+
+                    @if (Model.CurrentPage < Model.TotalPages)
+                    {
+                        <a class="pagination-link" href="@PageHref(Model.CurrentPage + 1)" rel="next">Suivant ›</a>
+                    }
+                    else
+                    {
+                        <span class="pagination-link disabled" aria-disabled="true">Suivant ›</span>
+                    }
+                </div>
             </nav>
         }
     </section>
