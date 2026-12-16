@@ -1,5 +1,6 @@
 using EDIImportSOR.Core.Interfaces;
 using EDIImportSOR.Core.Models;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace EDIImportSOR.Pages;
@@ -12,6 +13,15 @@ public sealed class FichiersEnAttenteModel : PageModel
     public FichiersEnAttenteModel(IImportDashboardRepository repository)
         => _repository = repository;
 
+    [BindProperty(SupportsGet = true)]
+    public string? Ett { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public string? TypeDossier { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public string? NomFichier { get; set; }
+
     public int CurrentPage { get; private set; } = 1;
     public IReadOnlyList<FichierEnAttente> Fichiers { get; private set; } = [];
     public int Total { get; private set; }
@@ -23,7 +33,7 @@ public sealed class FichiersEnAttenteModel : PageModel
         if (requestedPage < 1) requestedPage = 1;
 
         var result = await _repository.GetFichiersEnAttenteAsync(
-            requestedPage, PageSize, cancellationToken);
+            Ett, TypeDossier, NomFichier, requestedPage, PageSize, cancellationToken);
         Total = result.Total;
         TotalPages = Math.Max(1, (int)Math.Ceiling(Total / (double)PageSize));
         CurrentPage = Math.Clamp(requestedPage, 1, TotalPages);
@@ -31,7 +41,7 @@ public sealed class FichiersEnAttenteModel : PageModel
         if (CurrentPage != requestedPage)
         {
             result = await _repository.GetFichiersEnAttenteAsync(
-                CurrentPage, PageSize, cancellationToken);
+                Ett, TypeDossier, NomFichier, CurrentPage, PageSize, cancellationToken);
         }
 
         Fichiers = result.Elements;

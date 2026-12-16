@@ -1,15 +1,128 @@
 @page "/fichiers-en-attente"
 @model EDIImportSOR.Pages.FichiersEnAttenteModel
+@using Microsoft.AspNetCore.WebUtilities
 
 @{
     ViewData["Title"] = "Fichiers en attente";
     var culture = System.Globalization.CultureInfo.GetCultureInfo("fr-FR");
+
+    string PageHref(int pageNumber)
+    {
+        var query = new Dictionary<string, string?>
+        {
+            ["page"] = pageNumber.ToString(),
+            ["Ett"] = Model.Ett,
+            ["TypeDossier"] = Model.TypeDossier,
+            ["NomFichier"] = Model.NomFichier
+        }
+        .Where(kv => !string.IsNullOrWhiteSpace(kv.Value))
+        .ToDictionary(kv => kv.Key, kv => kv.Value);
+
+        return QueryHelpers.AddQueryString(Request.PathBase + Request.Path, query);
+    }
 }
+
+<style>
+    .pending-files-filters {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px 22px;
+        padding: 20px 24px;
+    }
+
+    .pending-files-filters > div {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        gap: 7px;
+    }
+
+    .pending-files-filters label {
+        color: #1d4650;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+
+    .pending-files-filters input,
+    .pending-files-filters select {
+        width: 100%;
+        height: 44px;
+        padding: 0 14px;
+        border: 1px solid #d5e2e0;
+        border-radius: 10px;
+        background-color: #fff;
+        color: #203b42;
+        font: inherit;
+        font-size: 14px;
+    }
+
+    .pending-files-filter-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        padding: 14px 24px;
+        border-top: 1px solid #e2ecea;
+        background: #f7faf9;
+    }
+
+    @@media (max-width: 860px) {
+        .pending-files-filters {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 560px) {
+        .pending-files-filters {
+            grid-template-columns: 1fr;
+            padding: 18px;
+        }
+
+        .pending-files-filter-actions {
+            flex-direction: column-reverse;
+            padding: 14px 18px;
+        }
+    }
+</style>
 
 <main>
     <section class="intro" aria-labelledby="page-title">
         <h1 id="page-title" class="eyebrow">Fichiers en attente</h1>
         <p class="subtitle">@Model.Total fichiers non traités</p>
+    </section>
+
+    <section class="panel" aria-label="Filtres des fichiers en attente">
+        <div class="panel-heading">
+            <div>
+                <h2>Filtres</h2>
+                <p class="panel-subtitle">Affinez la liste des fichiers en attente</p>
+            </div>
+        </div>
+        <form method="get">
+            <div class="pending-files-filters">
+                <div>
+                    <label for="ett">ETT</label>
+                    <input id="ett" name="Ett" value="@Model.Ett" placeholder="Nom de l'ETT" autocomplete="off" />
+                </div>
+                <div>
+                    <label for="typeDossier">Type de dossier</label>
+                    <select id="typeDossier" name="TypeDossier">
+                        <option value="" selected="@(string.IsNullOrEmpty(Model.TypeDossier))">Tous</option>
+                        <option value="AF" selected="@(Model.TypeDossier == "AF")">AF</option>
+                        <option value="PRO" selected="@(Model.TypeDossier == "PRO")">PRO</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="nomFichier">Nom du fichier</label>
+                    <input id="nomFichier" name="NomFichier" value="@Model.NomFichier" placeholder="Nom du fichier" autocomplete="off" />
+                </div>
+            </div>
+            <div class="pending-files-filter-actions">
+                <a class="admin-button admin-button-secondary" asp-page="/FichiersEnAttente">Réinitialiser</a>
+                <button class="admin-button admin-button-primary" type="submit">Filtrer</button>
+            </div>
+        </form>
     </section>
 
     <section class="panel" aria-label="Liste des fichiers en attente">
@@ -37,7 +150,9 @@
                         {
                             <tr>
                                 <td>@(fichier.Ett ?? "—")</td>
-                                <td class="file-name">@(fichier.NomFichier ?? "—")</td>
+                                <td class="file-name">@(string.IsNullOrEmpty(fichier.NomFichier)
+                                    ? "—"
+                                    : System.IO.Path.GetFileName(fichier.NomFichier.Replace('\\', '/')))</td>
                                 <td>@fichier.NombreDossiersAf.ToString("N0", culture)</td>
                                 <td>@fichier.NombreDossiersPro.ToString("N0", culture)</td>
                                 <td>@(fichier.TailleFichier.HasValue ? FormatTaille(fichier.TailleFichier.Value) : "—")</td>
@@ -64,7 +179,7 @@
             <nav class="pagination" aria-label="Pagination des fichiers en attente">
                 @if (Model.CurrentPage > 1)
                 {
-                    <a class="pagination-link" href="?page=@(Model.CurrentPage - 1)" rel="prev">Précédent</a>
+                    <a class="pagination-link" href="@PageHref(Model.CurrentPage - 1)" rel="prev">Précédent</a>
                 }
                 else
                 {
@@ -79,13 +194,13 @@
                     }
                     else
                     {
-                        <a class="pagination-link" href="?page=@pageNumber">@pageNumber</a>
+                        <a class="pagination-link" href="@PageHref(pageNumber)">@pageNumber</a>
                     }
                 }
 
                 @if (Model.CurrentPage < Model.TotalPages)
                 {
-                    <a class="pagination-link" href="?page=@(Model.CurrentPage + 1)" rel="next">Suivant</a>
+                    <a class="pagination-link" href="@PageHref(Model.CurrentPage + 1)" rel="next">Suivant</a>
                 }
                 else
                 {

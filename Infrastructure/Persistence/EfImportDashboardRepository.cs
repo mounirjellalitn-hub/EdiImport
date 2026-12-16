@@ -133,6 +133,9 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
     }
 
     public async Task<(IReadOnlyList<FichierEnAttente> Elements, int Total)> GetFichiersEnAttenteAsync(
+        string? ett,
+        string? typeDossier,
+        string? nomFichier,
         int page,
         int pageSize,
         CancellationToken cancellationToken)
@@ -143,6 +146,30 @@ public sealed class EfImportDashboardRepository : IImportDashboardRepository
         var requete = _context.EdiSuiviFichiers
             .AsNoTracking()
             .Where(fichier => !fichier.IndFichierTraite);
+
+        var ettFiltre = ett?.Trim();
+        if (!string.IsNullOrEmpty(ettFiltre))
+        {
+            requete = requete.Where(fichier =>
+                fichier.Ett != null && fichier.Ett.Contains(ettFiltre));
+        }
+
+        if (typeDossier == "AF")
+        {
+            requete = requete.Where(fichier => fichier.NombreDossiersAf > 0);
+        }
+        else if (typeDossier == "PRO")
+        {
+            requete = requete.Where(fichier => fichier.NombreDossiersPro > 0);
+        }
+
+        var nomFichierFiltre = nomFichier?.Trim();
+        if (!string.IsNullOrEmpty(nomFichierFiltre))
+        {
+            requete = requete.Where(fichier =>
+                fichier.IdImportFichierNavigation.NomFichier != null
+                && fichier.IdImportFichierNavigation.NomFichier.Contains(nomFichierFiltre));
+        }
 
         var total = await requete.CountAsync(cancellationToken);
 

@@ -17,6 +17,9 @@ public interface IImportDashboardRepository
         CancellationToken cancellationToken);
 
     Task<(IReadOnlyList<FichierEnAttente> Elements, int Total)> GetFichiersEnAttenteAsync(
+        string? ett,
+        string? typeDossier,
+        string? nomFichier,
         int page,
         int pageSize,
         CancellationToken cancellationToken);
