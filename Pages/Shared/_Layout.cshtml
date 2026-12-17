@@ -22,7 +22,8 @@
             <nav class="main-navigation" aria-label="Navigation principale">
                 <a href="/" class="nav-link @(currentPath == "/" ? "active" : null)" aria-current="@(currentPath == "/" ? "page" : null)">Accueil</a>
                 <a href="/fichiers-en-attente" class="nav-link @(currentPath.StartsWith("/fichiers-en-attente", StringComparison.OrdinalIgnoreCase) ? "active" : null)" aria-current="@(currentPath.StartsWith("/fichiers-en-attente", StringComparison.OrdinalIgnoreCase) ? "page" : null)">Fichiers en attente</a>
-                <a href="/edi-dossiers" class="nav-link @(currentPath.StartsWith("/edi-dossiers", StringComparison.OrdinalIgnoreCase) ? "active" : null)" aria-current="@(currentPath.StartsWith("/edi-dossiers", StringComparison.OrdinalIgnoreCase) ? "page" : null)">EDI dossiers</a>
+                <a href="/edi-dossiers" class="nav-link @(currentPath.Equals("/edi-dossiers", StringComparison.OrdinalIgnoreCase) ? "active" : null)" aria-current="@(currentPath.Equals("/edi-dossiers", StringComparison.OrdinalIgnoreCase) ? "page" : null)">EDI dossiers</a>
+                <a href="/edi-dossiers-export" class="nav-link @(currentPath.StartsWith("/edi-dossiers-export", StringComparison.OrdinalIgnoreCase) ? "active" : null)" aria-current="@(currentPath.StartsWith("/edi-dossiers-export", StringComparison.OrdinalIgnoreCase) ? "page" : null)">EDI dossiers export</a>
                 <details class="nav-dropdown" @(currentPath.StartsWith("/administration", StringComparison.OrdinalIgnoreCase) ? "open" : null)>
                     <summary class="nav-link @(currentPath.StartsWith("/administration", StringComparison.OrdinalIgnoreCase) ? "active" : null)">Administration</summary>
                     <div class="nav-submenu">
