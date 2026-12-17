@@ -85,6 +85,16 @@
             min-width: 0;
         }
 
+        .edi-dossiers-filter-date-start {
+            grid-row: 3;
+            grid-column: 1;
+        }
+
+        .edi-dossiers-filter-date-end {
+            grid-row: 3;
+            grid-column: 2;
+        }
+
         .edi-dossiers-filter-grid label {
             color: #1d4650;
             font-size: 11px;
@@ -136,7 +146,8 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        grid-column: span 2;
+        grid-row: 3;
+        grid-column: 3 / span 2;
         align-self: end;
         gap: 10px;
         min-height: 44px;
@@ -182,6 +193,13 @@
     @@media (max-width: 860px) {
         .edi-dossiers-filter-grid {
             grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .edi-dossiers-filter-date-start,
+        .edi-dossiers-filter-date-end,
+        .edi-dossiers-filter-actions {
+            grid-row: auto;
+            grid-column: auto;
         }
     }
 
@@ -258,11 +276,11 @@
                     <label for="nomFichier">Nom du fichier</label>
                     <input id="nomFichier" name="NomFichier" value="@Model.NomFichier" placeholder="Nom du fichier" autocomplete="off" />
                 </div>
-                <div>
+                <div class="edi-dossiers-filter-date-start">
                     <label for="dateImportDebut">Date d'import — début</label>
                     <input id="dateImportDebut" name="DateImportDebut" type="date" value="@Model.DateImportDebut?.ToString("yyyy-MM-dd")" />
                 </div>
-                <div>
+                <div class="edi-dossiers-filter-date-end">
                     <label for="dateImportFin">Date d'import — fin</label>
                     <input id="dateImportFin" name="DateImportFin" type="date" value="@Model.DateImportFin?.ToString("yyyy-MM-dd")" />
                 </div>
