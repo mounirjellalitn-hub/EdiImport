@@ -7,4 +7,6 @@ public sealed record EdiDossierFiltre(
     string? TypeDossier,
     string? Anomalie,
     string? NomFichier,
-    bool? Rejete);
+    bool? Rejete,
+    DateTime? DateImportDebut,
+    DateTime? DateImportFin);

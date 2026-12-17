@@ -9,7 +9,8 @@
     {
         Model.Ett, Model.CodeDossierSor, Model.RefEttDossier,
         Model.TypeDossier, Model.Anomalie, Model.NomFichier,
-        Model.Rejete?.ToString()
+        Model.Rejete?.ToString(), Model.DateImportDebut?.ToString("yyyy-MM-dd"),
+        Model.DateImportFin?.ToString("yyyy-MM-dd")
     }.Count(v => !string.IsNullOrWhiteSpace(v));
 
     // URL d'une page donnée en conservant les filtres
@@ -24,7 +25,9 @@
             ["TypeDossier"] = Model.TypeDossier,
             ["Anomalie"] = Model.Anomalie,
             ["NomFichier"] = Model.NomFichier,
-            ["Rejete"] = Model.Rejete?.ToString()
+            ["Rejete"] = Model.Rejete?.ToString(),
+            ["DateImportDebut"] = Model.DateImportDebut?.ToString("yyyy-MM-dd"),
+            ["DateImportFin"] = Model.DateImportFin?.ToString("yyyy-MM-dd")
         }
         .Where(kv => !string.IsNullOrWhiteSpace(kv.Value))
         .ToDictionary(kv => kv.Key, kv => kv.Value);
@@ -254,6 +257,14 @@
                     <label for="nomFichier">Nom du fichier</label>
                     <input id="nomFichier" name="NomFichier" value="@Model.NomFichier" placeholder="Nom du fichier" autocomplete="off" />
                 </div>
+                <div>
+                    <label for="dateImportDebut">Date d'import — début</label>
+                    <input id="dateImportDebut" name="DateImportDebut" type="date" value="@Model.DateImportDebut?.ToString("yyyy-MM-dd")" />
+                </div>
+                <div>
+                    <label for="dateImportFin">Date d'import — fin</label>
+                    <input id="dateImportFin" name="DateImportFin" type="date" value="@Model.DateImportFin?.ToString("yyyy-MM-dd")" />
+                </div>
             </div>
             <div class="edi-dossiers-filter-actions">
                 <a class="admin-button admin-button-secondary" asp-page="/EdiDossiers">Réinitialiser</a>
@@ -271,6 +282,7 @@
                         <th scope="col">Code dossier SOR</th>
                         <th scope="col">Référence dossier ETT</th>
                         <th scope="col">Type dossier</th>
+                        <th scope="col">Date d'import</th>
                         <th scope="col">Anomalie</th>
                         <th scope="col">Nom du fichier</th>
                     </tr>
@@ -278,7 +290,7 @@
                 <tbody>
                     @if (Model.Dossiers.Count == 0)
                     {
-                        <tr><td colspan="6" class="empty-table">Aucun dossier ne correspond aux filtres.</td></tr>
+                        <tr><td colspan="7" class="empty-table">Aucun dossier ne correspond aux filtres.</td></tr>
                     }
                     else
                     {
@@ -289,6 +301,7 @@
                                 <td>@(dossier.CodeDossierSor ?? "—")</td>
                                 <td>@(dossier.RefEttDossier ?? "—")</td>
                                 <td>@dossier.TypeDossier</td>
+                                <td>@(dossier.DateCreation?.ToString("dd/MM/yyyy") ?? "—")</td>
                                 <td class="edi-dossiers-anomaly">@(dossier.Anomalie ?? "—")</td>
                                 <td class="file-name">@(string.IsNullOrEmpty(dossier.NomFichier)
                                     ? "—"

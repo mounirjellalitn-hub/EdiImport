@@ -63,6 +63,20 @@ public sealed class EfEdiDossierRepository : IEdiDossierRepository
                 dossier.TypeDossier!.Contains("Atp") && !dossier.TypeDossier.Contains("Dossier"));
         }
 
+        if (filtre.DateImportDebut.HasValue)
+        {
+            var dateDebut = filtre.DateImportDebut.Value.Date;
+            requete = requete.Where(dossier =>
+                dossier.DateCreation.HasValue && dossier.DateCreation.Value >= dateDebut);
+        }
+
+        if (filtre.DateImportFin.HasValue)
+        {
+            var dateFinExclusive = filtre.DateImportFin.Value.Date.AddDays(1);
+            requete = requete.Where(dossier =>
+                dossier.DateCreation.HasValue && dossier.DateCreation.Value < dateFinExclusive);
+        }
+
         if (filtre.Rejete == true)
         {
             requete = requete.Where(dossier => dossier.Anomalie != null);
@@ -108,7 +122,8 @@ public sealed class EfEdiDossierRepository : IEdiDossierRepository
                 dossier.Anomalie,
                 dossier.IdImportFichierNavigation != null
                     ? dossier.IdImportFichierNavigation.NomFichier
-                    : null))
+                    : null,
+                dossier.DateCreation))
             .ToListAsync(cancellationToken);
 
         return (elements, total);

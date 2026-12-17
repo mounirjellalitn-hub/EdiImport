@@ -6,4 +6,5 @@ public sealed record EdiDossierListeItem(
     string? RefEttDossier,
     string TypeDossier,
     string? Anomalie,
-    string? NomFichier);
+    string? NomFichier,
+    DateTime? DateCreation);
