@@ -70,7 +70,7 @@
         margin: 0;
     }
 
-    /* 7 champs = 2 lignes de 4 maximum */
+    /* Les filtres sont regroupés en trois lignes sur grand écran. */
     .edi-dossiers-filter-grid {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -78,7 +78,7 @@
         padding: 24px;
     }
 
-        .edi-dossiers-filter-grid > div {
+        .edi-dossiers-filter-grid > div:not(.edi-dossiers-filter-actions) {
             display: flex;
             flex-direction: column;
             gap: 7px;
@@ -136,10 +136,11 @@
         display: flex;
         align-items: center;
         justify-content: flex-end;
+        grid-column: span 2;
+        align-self: end;
         gap: 10px;
-        padding: 14px 24px;
-        border-top: 1px solid #e2ecea;
-        background: #f7faf9;
+        min-height: 44px;
+        padding: 0;
     }
 
         .edi-dossiers-filter-actions .admin-button {
@@ -191,8 +192,8 @@
         }
 
         .edi-dossiers-filter-actions {
+            grid-column: auto;
             flex-direction: column-reverse;
-            padding: 14px 18px;
         }
 
             .edi-dossiers-filter-actions .admin-button {
@@ -265,10 +266,10 @@
                     <label for="dateImportFin">Date d'import — fin</label>
                     <input id="dateImportFin" name="DateImportFin" type="date" value="@Model.DateImportFin?.ToString("yyyy-MM-dd")" />
                 </div>
-            </div>
-            <div class="edi-dossiers-filter-actions">
-                <a class="admin-button admin-button-secondary" asp-page="/EdiDossiers">Réinitialiser</a>
-                <button class="admin-button admin-button-primary" type="submit">Filtrer</button>
+                <div class="edi-dossiers-filter-actions">
+                    <a class="admin-button admin-button-secondary" asp-page="/EdiDossiers">Réinitialiser</a>
+                    <button class="admin-button admin-button-primary" type="submit">Filtrer</button>
+                </div>
             </div>
         </form>
     </section>
